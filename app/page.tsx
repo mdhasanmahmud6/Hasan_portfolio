@@ -2,6 +2,7 @@ import Link from "next/link";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import ProjectGrid from "@/components/ProjectGrid";
+import HeroShowcase from "@/components/HeroShowcase";
 
 const expertise = [
   { title: "Motion Design", items: "2D Animation · SaaS Explainers · UI Animation · Product Motion · Logo Animation" },
@@ -24,13 +25,7 @@ export default function Home() {
             <p>I’m Md Hasan Mahmud — a motion designer and visual storyteller creating purposeful motion, product films and digital experiences for modern brands.</p>
             <Link className="round-link" href="/gallery">Explore the gallery <span>↘</span></Link>
           </div>
-          <div className="hero-art">
-            <div className="art-orbit orbit-one" />
-            <div className="art-orbit orbit-two" />
-            <div className="art-core">HM<span>®</span></div>
-            <span className="art-note note-a">MOTION / 01</span>
-            <span className="art-note note-b">DESIGN THAT MOVES</span>
-          </div>
+          <HeroShowcase />
         </section>
         <section className="section">
           <div className="section-heading">
