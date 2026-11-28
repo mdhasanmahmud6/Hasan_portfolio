@@ -3,6 +3,7 @@ import cloudinary, { cloudinaryReady } from "@/lib/cloudinary";
 import { isAdminRequest } from "@/lib/auth";
 import { defaultProjects, type Project } from "@/lib/types";
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 const PUBLIC_ID = "hasan-portfolio/projects.json";
 async function readProjects(): Promise<Project[]> {
   if (!cloudinaryReady()) return defaultProjects;
