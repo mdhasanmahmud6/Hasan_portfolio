@@ -16,6 +16,7 @@ function makeDraft(type: MediaType = "image"): Draft {
     cover: "",
     mediaType: type,
     featured: false,
+    heroFeatured: false,
     published: true,
     order: Date.now(),
   };
@@ -206,13 +207,20 @@ export default function Admin() {
             </div>
 
             <div className="media-type-switch" role="group" aria-label="Media type">
-              <button className={mediaType === "image" ? "selected" : ""} onClick={() => { setMediaType("image"); setDraft((current) => current ? { ...current, mediaType: "image", category: "Graphic Design", cover: "", mediaUrl: undefined } : current); }}>Image</button>
+              <button className={mediaType === "image" ? "selected" : ""} onClick={() => { setMediaType("image"); setDraft((current) => current ? { ...current, mediaType: "image", category: "Graphic Design", cover: "", mediaUrl: undefined, heroFeatured: false } : current); }}>Image</button>
               <button className={mediaType === "video" ? "selected" : ""} onClick={() => { setMediaType("video"); setDraft((current) => current ? { ...current, mediaType: "video", category: "Motion Design", cover: "", mediaUrl: undefined } : current); }}>Video</button>
             </div>
 
             <label className="admin-field">Title <span>(optional)</span>
               <input value={draft.title} placeholder="Give your work a title" onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
             </label>
+
+            {mediaType === "video" && (
+              <label className="admin-hero-toggle">
+                <input type="checkbox" checked={Boolean(draft.heroFeatured)} onChange={(event) => setDraft({ ...draft, heroFeatured: event.target.checked })} />
+                <span><strong>Show in hero section</strong><small>Selected videos will appear in the featured area on your homepage.</small></span>
+              </label>
+            )}
 
             <label className="admin-file-drop">
               <input type="file" accept={mediaType === "video" ? "video/*" : "image/*"} onChange={(event) => upload(event.target.files?.[0])} />
@@ -253,7 +261,7 @@ export default function Admin() {
                   </div>
                   <div className="admin-media-info">
                     <strong>{item.title || "Untitled"}</strong>
-                    <small>{item.category} · {item.year}</small>
+                    <small>{item.category} · {item.year}{item.heroFeatured ? " · Hero project" : ""}</small>
                     <span className={item.published ? "status-published" : "status-draft"}>{item.published ? "Published" : "Draft"}</span>
                   </div>
                   <div className="admin-media-actions">
