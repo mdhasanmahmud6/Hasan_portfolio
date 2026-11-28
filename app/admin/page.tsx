@@ -30,6 +30,8 @@ export default function Admin() {
   const [mediaType, setMediaType] = useState<MediaType>("image");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [profileImage, setProfileImage] = useState("");
+  const [profileBusy, setProfileBusy] = useState(false);
 
   async function load() {
     const response = await fetch("/api/admin/projects", { cache: "no-store" });
@@ -37,6 +39,11 @@ export default function Admin() {
       const data = await response.json();
       setItems(Array.isArray(data) ? data : []);
       setAuthenticated(true);
+      const profileResponse = await fetch("/api/profile-image", { cache: "no-store" });
+      if (profileResponse.ok) {
+        const profileData = await profileResponse.json();
+        setProfileImage(profileData.url || "");
+      }
     }
   }
 
@@ -108,6 +115,52 @@ export default function Admin() {
       setMessage(error instanceof Error ? error.message : "Upload failed.");
     } finally {
       setBusy(false);
+    }
+  }
+
+
+  async function uploadProfile(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setMessage("Please choose an image file for your profile picture.");
+      return;
+    }
+    setProfileBusy(true);
+    setMessage("Uploading profile picture…");
+    try {
+      const signatureResponse = await fetch("/api/upload-signature", { method: "POST" });
+      const signatureData = await signatureResponse.json();
+      if (!signatureResponse.ok) throw new Error(signatureData.error || "Could not prepare upload.");
+      const form = new FormData();
+      form.append("file", file);
+      form.append("api_key", signatureData.apiKey);
+      form.append("timestamp", String(signatureData.timestamp));
+      form.append("folder", signatureData.folder);
+      form.append("signature", signatureData.signature);
+      const uploaded = await new Promise<any>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", `https://api.cloudinary.com/v1_1/${signatureData.cloudName}/image/upload`);
+        xhr.onload = () => {
+          const result = JSON.parse(xhr.responseText || "{}");
+          if (xhr.status >= 200 && xhr.status < 300) resolve(result);
+          else reject(new Error(result.error?.message || "Upload failed."));
+        };
+        xhr.onerror = () => reject(new Error("Network error during upload."));
+        xhr.send(form);
+      });
+      const saveResponse = await fetch("/api/profile-image", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: uploaded.secure_url }),
+      });
+      const saved = await saveResponse.json();
+      if (!saveResponse.ok) throw new Error(saved.error || "Could not save profile picture.");
+      setProfileImage(uploaded.secure_url);
+      setMessage("Profile picture updated successfully.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Profile picture upload failed.");
+    } finally {
+      setProfileBusy(false);
     }
   }
 
@@ -195,6 +248,24 @@ export default function Admin() {
         </div>
 
         {message && <p className="admin-message">{message}</p>}
+
+        <section className="admin-profile-panel">
+          <div>
+            <span className="eyebrow">PERSONAL PROFILE</span>
+            <h2>Story profile picture</h2>
+            <p>This image appears beside your story on the homepage.</p>
+          </div>
+          <div className="admin-profile-controls">
+            <div className="admin-profile-preview">
+              {profileImage ? <img src={profileImage} alt="Current profile" /> : <span>YOUR<br />PHOTO</span>}
+            </div>
+            <label className="button admin-profile-upload">
+              {profileBusy ? "Uploading…" : profileImage ? "Change picture" : "Upload picture"}
+              <input type="file" accept="image/*" disabled={profileBusy} onChange={(event) => uploadProfile(event.target.files?.[0])} />
+            </label>
+          </div>
+        </section>
+
 
         {draft && (
           <section className="admin-upload-panel">
