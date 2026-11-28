@@ -1,0 +1,6 @@
+export type Project = {
+  id: string; title: string; category: string; year: string; description: string;
+  cover: string; mediaUrl?: string; mediaType?: "image" | "video";
+  featured?: boolean; published: boolean; order: number;
+};
+export const defaultProjects: Project[] = [];
