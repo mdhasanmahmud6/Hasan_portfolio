@@ -206,8 +206,8 @@ export default function Admin() {
             </div>
 
             <div className="media-type-switch" role="group" aria-label="Media type">
-              <button className={mediaType === "image" ? "selected" : ""} onClick={() => { setMediaType("image"); setDraft((current) => current ? { ...current, mediaType: "image", category: "Graphic Design" } : current); }}>Image</button>
-              <button className={mediaType === "video" ? "selected" : ""} onClick={() => { setMediaType("video"); setDraft((current) => current ? { ...current, mediaType: "video", category: "Motion Design" } : current); }}>Video</button>
+              <button className={mediaType === "image" ? "selected" : ""} onClick={() => { setMediaType("image"); setDraft((current) => current ? { ...current, mediaType: "image", category: "Graphic Design", cover: "", mediaUrl: undefined } : current); }}>Image</button>
+              <button className={mediaType === "video" ? "selected" : ""} onClick={() => { setMediaType("video"); setDraft((current) => current ? { ...current, mediaType: "video", category: "Motion Design", cover: "", mediaUrl: undefined } : current); }}>Video</button>
             </div>
 
             <label className="admin-field">Title <span>(optional)</span>
