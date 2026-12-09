@@ -1,0 +1,592 @@
+<header>
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#home" data-route="home" aria-label="Hasan, home"><span class="brand-logo" role="img" aria-label="Hasan"></span></a>
+    <ul id="navlinks"></ul>
+    <div class="nav-acts">
+      <a class="btn btn-solid" id="navcta" href="#contact"></a>
+      <button class="menu-btn" id="menubtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span></button>
+    </div>
+  </nav>
+  <div class="mnav" id="mnav" hidden></div>
+</header>
+
+<main id="top" tabindex="-1" style="outline:none">
+
+  <!-- ============ HOME ============ -->
+  <div class="view" data-view="home" hidden>
+    <section class="hero" aria-labelledby="h1">
+      <div class="beam" aria-hidden="true"></div>
+      <canvas id="dust" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <div class="hero-copy">
+          <span class="mono rise" data-t="hero.eyebrow"></span>
+          <h1 id="h1" class="rise d1" data-h="hero.headline"></h1>
+          <div class="stack rise d2" data-p="hero.description"></div>
+          <div class="cta-row rise d3">
+            <a class="btn btn-solid btn-free" data-href="hero.freeCta.href"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0l1.7 5.3L15 7l-5.3 1.7L8 14 6.3 8.7 1 7l5.3-1.7z"/></svg><span data-t="hero.freeCta.label"></span></a>
+            <a class="btn btn-ghost" data-href="hero.primaryCta.href"><span data-t="hero.primaryCta.label"></span>
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6"/></svg></a>
+            <a class="btn btn-ghost" data-href="hero.secondaryCta.href"><span data-t="hero.secondaryCta.label"></span></a>
+          </div>
+          <span class="badge rise d4"><b></b><span data-t="hero.availability"></span></span>
+        </div>
+
+        <figure class="reel rise d4" style="margin-inline:auto" aria-label="UI motion study: a looping product animation">
+          <div class="reel-bar"><span aria-hidden="true"><i></i><i></i><i></i></span><span class="mono" data-t="hero.reelLabel"></span><span class="mono" id="dur">Loop 00:15</span></div>
+          <div class="vwrap">
+            <video id="reelv" autoplay muted loop playsinline preload="auto" poster="ui-motion-poster.jpg" aria-label="Looping UI motion study of product dashboards and mobile screens">
+              <source src="ui-motion-study.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="ctl">
+            <button class="ib" type="button" id="pp" aria-label="Pause" aria-pressed="true">
+              <svg class="i-on" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.4v12H2zM8.6 1H12v12H8.6z"/></svg>
+              <svg class="i-off" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 1l10 6-10 6z"/></svg>
+            </button>
+            <span class="tc" id="tc">00:00:00</span>
+            <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="fill"></span><span class="head"></span></div>
+            <button class="ib" type="button" id="snd" aria-label="Turn sound on" aria-pressed="false">
+              <svg class="i-on" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 5h3l4-3.5v11L4 9H1z"/><path d="M10.5 4.2a4 4 0 0 1 0 5.6M12.4 2.3a6.6 6.6 0 0 1 0 9.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <svg class="i-off" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 5h3l4-3.5v11L4 9H1z"/><path d="M11 5l4 4M15 5l-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </figure>
+
+        <button class="scroll" type="button" id="scrollcue"><span data-t="hero.scroll"></span><i></i></button>
+      </div>
+    </section>
+
+    <section class="sec" id="featured" aria-labelledby="feat-h">
+      <div class="wrap">
+        <div class="sec-head"><h2 id="feat-h" data-h="featured.heading"></h2><p data-t="featured.description"></p></div>
+        <div class="pgrid" id="featured-grid"><p class="mono" data-t="microcopy.loading"></p></div>
+        <div class="center-cta"><a class="btn btn-ghost" data-href="featured.sectionCta.href"><span data-t="featured.sectionCta.label"></span>
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6"/></svg></a></div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="svc-h" style="padding-top:0">
+      <div class="wrap">
+        <div class="sec-head"><span class="mono" data-t="services.label"></span><h2 id="svc-h" data-h="services.heading"></h2><p data-t="services.description"></p></div>
+        <div class="disc six" id="svc-home"></div>
+      </div>
+    </section>
+
+    <section class="sec tools-sec" aria-labelledby="tools-h" style="padding-top:0">
+      <div class="wrap">
+        <div class="sec-head"><span class="mono" data-t="tools.label"></span><h2 id="tools-h" data-h="tools.heading"></h2><p data-t="tools.description"></p></div>
+        <div class="tools" aria-label="Creative toolkit"><div class="tools-track" id="tools-track"></div></div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="trust-h" style="padding-top:0">
+      <div class="wrap">
+        <div class="sec-head"><span class="mono" data-t="trust.label"></span><h2 id="trust-h" data-h="trust.heading"></h2></div>
+        <div class="trust" id="trust"></div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="teaser-h" style="padding-top:0">
+      <div class="wrap">
+        <div class="about">
+          <div><span class="mono" data-t="teaser.label"></span><h2 id="teaser-h" style="margin-top:16px" data-h="teaser.heading"></h2></div>
+          <div class="txt"><div class="txt" data-p="teaser.paragraphs"></div>
+            <div class="cta-inline"><a class="btn btn-ghost" data-href="teaser.cta.href"><span data-t="teaser.cta.label"></span></a></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="final" aria-labelledby="final-h">
+      <div class="wrap">
+        <h2 id="final-h" data-h="finalCta.heading"></h2>
+        <p class="lede" data-t="finalCta.description"></p>
+        <div class="cta-row">
+          <a class="btn btn-solid" data-href="finalCta.primary.href"><span data-t="finalCta.primary.label"></span></a>
+          <a class="btn btn-ghost" data-href="finalCta.secondary.href"><span data-t="finalCta.secondary.label"></span></a>
+        </div>
+        <div class="mail"><code id="email-final" data-t="contact.email"></code><button class="btn btn-ghost" type="button" data-copy="#email-final"></button></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ WORK ============ -->
+  <div class="view" data-view="work" hidden>
+    <section class="pagehead">
+      <div class="beam" aria-hidden="true"></div>
+      <div class="wrap"><span class="mono" data-t="work.label"></span><h1 data-h="work.heading"></h1><div class="lede"><p data-t="work.description"></p></div></div>
+    </section>
+    <section class="sec" style="padding-top:0">
+      <div class="wrap">
+        <div class="filters" id="filters" role="group" aria-label="Filter projects by category"></div>
+        <div class="pgrid" id="work-grid" aria-live="polite"></div>
+        <p class="empty" id="work-empty" hidden data-t="work.empty"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ PROJECT DETAIL ============ -->
+  <div class="view" data-view="project" hidden><div class="wrap pv" id="pv"></div></div>
+
+  <!-- ============ ABOUT ============ -->
+  <div class="view" data-view="about" hidden>
+    <section class="pagehead">
+      <div class="beam" aria-hidden="true"></div>
+      <div class="wrap"><span class="mono" data-t="about.label"></span><h1 data-h="about.heading"></h1></div>
+    </section>
+    <section class="sec" style="padding-top:0">
+      <div class="wrap">
+        <div class="about"><dl class="facts" id="facts"></dl><div class="txt" data-p="about.intro"></div></div>
+        <p class="quote" data-h="about.philosophy"></p>
+        <div class="sub-label"><h2 data-t="about.experienceHeading"></h2></div>
+        <div class="tl" id="timeline"></div>
+        <div class="sub-label"><h2 data-t="about.skillsHeading"></h2></div>
+        <ul class="chips" id="skills"></ul>
+        <div class="sub-label"><span class="mono" data-t="about.educationLabel"></span><h2 data-t="about.education"></h2></div>
+        <div class="cta-inline" id="resume-cta"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ SERVICES ============ -->
+  <div class="view" data-view="services" hidden>
+    <section class="pagehead">
+      <div class="beam" aria-hidden="true"></div>
+      <div class="wrap"><span class="mono" data-t="servicesPage.label"></span><h1 data-h="servicesPage.heading"></h1><div class="lede"><p data-t="servicesPage.description"></p></div></div>
+    </section>
+    <section class="sec" style="padding-top:0">
+      <div class="wrap">
+        <div class="sub-label" style="margin-top:0"><h2 data-t="servicesPage.listHeading"></h2></div>
+        <div id="svc-page"></div>
+        <div class="sub-label"><span class="mono" data-t="servicesPage.workflowLabel"></span></div>
+        <div class="proc">
+          <div class="sec-head"><h2 data-t="servicesPage.workflowHeading"></h2></div>
+          <div class="steps" id="steps"></div>
+        </div>
+        <div class="band"><h3 data-t="servicesPage.cta.text"></h3><a class="btn btn-solid" data-href="servicesPage.cta.href"><span data-t="servicesPage.cta.button"></span></a></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ CONTACT ============ -->
+  <div class="view" data-view="contact" hidden>
+    <section class="pagehead">
+      <div class="beam" aria-hidden="true"></div>
+      <div class="wrap"><span class="mono" data-t="contact.label"></span><h1 data-h="contact.heading"></h1><div class="lede" data-p="contact.description"></div></div>
+    </section>
+    <section class="sec" style="padding-top:0">
+      <div class="wrap">
+        <div class="cgrid">
+          <div>
+            <dl class="cinfo" id="cinfo"></dl>
+            <div class="slinks" id="c-social"></div>
+          </div>
+          <div>
+            <form class="form" id="cform" novalidate>
+              <div class="row2">
+                <div class="field"><label for="f-name" data-t="contact.form.name"></label><input id="f-name" name="name" type="text" autocomplete="name" required><span class="err" id="e-name" role="alert"></span></div>
+                <div class="field"><label for="f-email" data-t="contact.form.email"></label><input id="f-email" name="email" type="email" autocomplete="email" required><span class="err" id="e-email" role="alert"></span></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="f-type" data-t="contact.form.type"></label><select id="f-type" name="type"></select></div>
+                <div class="field"><label for="f-budget"><span data-t="contact.form.budget"></span> <span data-t="contact.form.budgetHint" style="opacity:.7"></span></label><input id="f-budget" name="budget" type="text"></div>
+              </div>
+              <div class="field"><label for="f-details" data-t="contact.form.details"></label><textarea id="f-details" name="details" required></textarea><span class="err" id="e-details" role="alert"></span></div>
+              <div><button class="btn btn-solid" type="submit" data-t="contact.form.submit"></button></div>
+            </form>
+            <div class="ready" id="cready" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ STUDIO ============ -->
+  <div class="view" data-view="studio" hidden><div id="studio-root"></div></div>
+
+  <!-- ============ ADMIN ============ -->
+  <div class="view" data-view="admin" hidden><div class="wrap ad" id="admin-root"></div></div>
+
+  <!-- ============ 404 ============ -->
+  <div class="view" data-view="notfound" hidden>
+    <div class="wrap nf">
+      <h1 data-h="microcopy.notFound.heading"></h1>
+      <p data-t="microcopy.notFound.description"></p>
+      <a class="btn btn-solid" href="#home"><span data-t="microcopy.notFound.cta"></span></a>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="fgrid">
+      <div><span class="brand-logo" role="img" aria-label="Hasan"></span><p class="tag" data-t="footer.tagline"></p><p class="about-s" data-t="footer.description"></p></div>
+      <div><h4 data-t="footer.quickLinksLabel"></h4><ul id="f-links"></ul></div>
+      <div><h4 data-t="footer.socialLabel"></h4><ul id="f-social"></ul></div>
+      <div><h4 data-t="footer.contactLabel"></h4>
+        <ul><li><a id="f-mail"></a></li><li data-t="footer.location" style="color:var(--mute)"></li><li><a data-href="footer.cta.href" data-t="footer.cta.label"></a></li></ul></div>
+    </div>
+    <div class="fbot"><span class="mono" data-t="footer.copyright"></span><span class="fbot-r"><a class="toplink" id="adminlink" href="#admin" hidden>Admin</a><button class="toplink" id="totop" type="button" data-t="footer.backToTop"></button></span></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var S = window.SITE;
+  window.SITE_DEFAULT = JSON.parse(JSON.stringify(S));
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ARROW = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6"/></svg>';
+  var BACK = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 7H3M6.5 3.5 3 7l3.5 3.5"/></svg>';
+  var FWD = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5"/></svg>';
+  var PLAY = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg>';
+  var IMGI = '<svg class="img-i" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><circle cx="5.5" cy="6.5" r="1.2"/><path d="M2 12l4-3.5 3 2.5 2.5-2L14 11"/></svg>';
+
+  /* ---------- helpers ---------- */
+  function get(path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, S); }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function heading(node, text, accent) {
+    node.textContent = '';
+    if (text == null) return;
+    if (accent && text.length >= accent.length && text.slice(-accent.length) === accent) {
+      node.appendChild(document.createTextNode(text.slice(0, -accent.length)));
+      node.appendChild(el('em', null, accent));
+    } else node.textContent = text;
+  }
+  function isExt(u) { return /^https?:/i.test(u); }
+  function setHref(a, u) { if (/^\s*(javascript|data|vbscript):/i.test(u)) return; a.setAttribute('href', u); if (isExt(u)) { a.target = '_blank'; a.rel = 'noopener'; } }
+  function link(cls, label, href, icon) {
+    var a = el('a', cls); a.appendChild(el('span', null, label)); if (icon) a.insertAdjacentHTML('beforeend', icon); setHref(a, href); return a;
+  }
+  function bind(root) {
+    $$('[data-t]', root).forEach(function (n) { var v = get(n.getAttribute('data-t')); if (v != null) n.textContent = v; });
+    $$('[data-h]', root).forEach(function (n) { var p = n.getAttribute('data-h'); heading(n, get(p), get(p + 'Accent')); });
+    $$('[data-p]', root).forEach(function (n) { n.textContent = ''; (get(n.getAttribute('data-p')) || []).forEach(function (t) { n.appendChild(el('p', null, t)); }); });
+    $$('[data-href]', root).forEach(function (n) { var v = get(n.getAttribute('data-href')); if (v) setHref(n, v); });
+  }
+
+  /* ---------- nav ---------- */
+  var navul = $('#navlinks'), mnav = $('#mnav'), menubtn = $('#menubtn');
+  function buildNav() {
+    navul.textContent = ''; mnav.textContent = '';
+    S.nav.forEach(function (n) {
+      var li = el('li'), a = el('a', null, n.label); a.href = n.href; a.setAttribute('data-route', n.href.slice(1)); li.appendChild(a); navul.appendChild(li);
+      var b = el('a', null, n.label); b.href = n.href; b.setAttribute('data-route', n.href.slice(1)); mnav.appendChild(b);
+    });
+    $('#navcta').textContent = S.navCta.label; $('#navcta').href = S.navCta.href;
+  }
+  function closeMenu() { mnav.hidden = true; menubtn.setAttribute('aria-expanded', 'false'); menubtn.setAttribute('aria-label', 'Open menu'); }
+  menubtn.addEventListener('click', function () {
+    var open = mnav.hidden; mnav.hidden = !open; menubtn.setAttribute('aria-expanded', open ? 'true' : 'false'); menubtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+
+  /* ---------- projects ---------- */
+  var TONES = [['#54575C', '#121315'], ['#3D4147', '#0C0D0F'], ['#6A6E73', '#16171A']];
+  function hasDetail(p) { return !!(p.video || (p.images && p.images.length) || p.detail); }
+  function card(p, i) {
+    var d = hasDetail(p), root = el(d ? 'a' : 'article', 'wcard' + (d ? '' : ' static'));
+    if (d) root.href = '#project-' + p.slug;
+    var tone = TONES[i % TONES.length], th = el('div', 'thumb' + (p.thumb ? ' has-img' : ''));
+    th.style.setProperty('--c1', tone[0]); th.style.setProperty('--c2', tone[1]);
+    if (p.thumb) { var im = el('img'); im.src = p.thumb; im.alt = ''; im.loading = 'lazy'; th.appendChild(im); }
+    else th.appendChild(el('span', 'mono tag', 'Thumbnail placeholder'));
+    var pl = el('span', 'play'); pl.setAttribute('aria-hidden', 'true'); pl.innerHTML = p.type === 'Image' ? IMGI : PLAY; th.appendChild(pl);
+    if (!p.thumb) th.appendChild(el('b', null, p.title));
+    var meta = el('div', 'pmeta'), row = el('div', 'pmeta-row');
+    row.appendChild(el('span', 'mono', p.category));
+    row.appendChild(el('span', 'ptype', p.type));
+    if (p.year) row.appendChild(el('span', 'mono', p.year));
+    meta.appendChild(row); meta.appendChild(el('h3', null, p.title));
+    if (p.description) meta.appendChild(el('p', null, p.description));
+    if (d) { var v = el('span', 'vcta'); v.appendChild(el('span', null, S.featured.cardCta)); v.insertAdjacentHTML('beforeend', ARROW); meta.appendChild(v); }
+    root.appendChild(th); root.appendChild(meta); return root;
+  }
+  function renderFeatured() {
+    var host = $('#featured-grid'); host.textContent = '';
+    S.projects.filter(function (p) { return p.featured !== false; }).slice(0, S.featured.max || 6).forEach(function (p, i) { host.appendChild(card(p, i)); });
+  }
+  var activeCat = null;
+  function renderFilters() {
+    var host = $('#filters'); host.textContent = '';
+    [S.work.allLabel].concat(S.work.categories).forEach(function (c) {
+      var b = el('button', 'fbtn', c); b.type = 'button'; b.setAttribute('aria-pressed', (c === (activeCat || S.work.allLabel)) ? 'true' : 'false');
+      b.addEventListener('click', function () { activeCat = (c === S.work.allLabel) ? null : c; renderFilters(); renderWork(); });
+      host.appendChild(b);
+    });
+  }
+  function renderWork() {
+    var host = $('#work-grid'); host.textContent = '';
+    var list = S.projects.filter(function (p) { return !activeCat || p.category === activeCat; });
+    list.forEach(function (p, i) { host.appendChild(card(p, i)); });
+    $('#work-empty').hidden = list.length > 0; host.hidden = list.length === 0;
+  }
+  function renderProject(slug) {
+    var p = S.projects.filter(function (x) { return x.slug === slug && hasDetail(x); })[0];
+    if (!p) return false;
+    var C = S.caseStudy, pv = $('#pv'); pv.textContent = '';
+    var back = el('a', 'pv-back'); back.href = '#work'; back.insertAdjacentHTML('beforeend', BACK); back.appendChild(el('span', null, C.back)); pv.appendChild(back);
+    pv.appendChild(el('h1', null, p.title));
+    pv.appendChild(el('p', 'pv-intro', p.intro || (p.description || C.intro)));
+    var rows = [[C.labels.client, p.client], [C.labels.type, p.category], [C.labels.format, p.type], [C.labels.role, p.role || (p.template ? C.role : '')],
+      [C.labels.year, p.year], [C.labels.software, (p.software || []).join(', ')], [C.labels.duration, p.duration]].filter(function (r) { return r[1]; });
+    var dl = el('dl', 'pv-info');
+    rows.forEach(function (r) { var d = el('div'); d.appendChild(el('dt', null, r[0])); d.appendChild(el('dd', null, r[1])); dl.appendChild(d); });
+    pv.appendChild(dl);
+    var media = el('div', 'pv-media');
+    if (p.video) {
+      var v = el('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.setAttribute('aria-label', p.title);
+      if (p.poster || p.thumb) v.poster = p.poster || p.thumb;
+      var s = el('source'); s.src = p.video; s.type = 'video/mp4'; v.appendChild(s); media.appendChild(v);
+    }
+    (p.images || []).forEach(function (src, i) { var im = el('img'); im.src = src; im.alt = p.title + ' image ' + (i + 1); im.loading = 'lazy'; media.appendChild(im); });
+    if (media.childNodes.length) pv.appendChild(media);
+    function sec(key) {
+      var D = C[key]; if (!D) return;
+      var custom = p[key]; if (!p.template && !custom) return;
+      var box = el('section', 'pv-sec'), l = el('div'); l.appendChild(el('span', 'mono', D.label)); l.appendChild(el('h2', null, D.heading)); box.appendChild(l);
+      if (key === 'process') {
+        var ol = el('ol', 'pv-proc'); (Array.isArray(custom) ? custom : D.steps).forEach(function (t) { ol.appendChild(el('li', null, t)); }); box.appendChild(ol);
+      } else box.appendChild(el('p', null, typeof custom === 'string' ? custom : D.text));
+      pv.appendChild(box);
+    }
+    ['challenge', 'approach', 'process', 'output', 'outcome'].forEach(sec);
+    if (p.liveUrl) { var act = el('div', 'pv-actions'); act.appendChild(link('btn btn-solid', S.microcopy.externalLink, p.liveUrl, ARROW)); pv.appendChild(act); }
+    var det = S.projects.filter(hasDetail), idx = det.indexOf(p), nav = el('div', 'pv-nav');
+    if (det.length > 1) {
+      var pr = det[(idx - 1 + det.length) % det.length], nx = det[(idx + 1) % det.length];
+      var a1 = el('a', 'btn btn-ghost'); a1.href = '#project-' + pr.slug; a1.insertAdjacentHTML('beforeend', BACK); a1.appendChild(el('span', null, C.prev)); nav.appendChild(a1);
+      var a2 = el('a', 'btn btn-ghost'); a2.href = '#project-' + nx.slug; a2.appendChild(el('span', null, C.next)); a2.insertAdjacentHTML('beforeend', FWD); nav.appendChild(a2);
+    }
+    var a3 = el('a', 'btn btn-solid'); a3.href = '#work'; a3.appendChild(el('span', null, C.back)); nav.appendChild(a3);
+    pv.appendChild(nav);
+    return true;
+  }
+
+  /* ---------- services, tools, trust ---------- */
+  function motif(key) {
+    var g = '<g stroke="rgba(238,239,240,.1)"><path d="M20 22H250M20 70H250M20 118H250M20 22V118M85 22V118M150 22V118M215 22V118"/></g>';
+    var o = '<svg viewBox="0 0 270 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+    if (key === 'ease') return o + g + '<path class="draw" d="M20 118 C 110 118, 120 22, 250 22" fill="none" stroke="#B5B3B3" stroke-width="2.2" stroke-linecap="round"/><circle cx="0" cy="0" r="7" fill="#F1F2F3" class="ease-dot"/></svg>';
+    if (key === 'ui') {
+      var bars = [30, 48, 36, 60, 42, 54].map(function (h, i) { return '<rect class="ubar" style="animation-delay:' + (i * .09).toFixed(2) + 's" x="' + (80 + i * 19) + '" y="' + (112 - h) + '" width="12" height="' + h + '" rx="2.5" fill="' + (i % 2 ? '#54575C' : '#B5B3B3') + '"/>'; }).join('');
+      return o + '<rect x="60" y="20" width="150" height="102" rx="10" fill="#171A1F" stroke="rgba(238,239,240,.24)"/><circle cx="82" cy="40" r="9" fill="#B5B3B3"/><rect x="98" y="35" width="62" height="5" rx="2.5" fill="rgba(238,239,240,.28)"/><rect x="98" y="45" width="34" height="4" rx="2" fill="rgba(238,239,240,.12)"/>' + bars + '</svg>';
+    }
+    if (key === 'film') return o.replace('<svg ', '<svg class="film" ') + '<rect x="22" y="32" width="68" height="76" rx="5" fill="rgba(238,239,240,.06)" stroke="rgba(238,239,240,.2)"/><rect x="101" y="32" width="68" height="76" rx="5" fill="rgba(238,239,240,.06)" stroke="rgba(238,239,240,.2)"/><rect x="180" y="32" width="68" height="76" rx="5" fill="rgba(238,239,240,.06)" stroke="rgba(238,239,240,.2)"/><g fill="none" stroke="#F1F2F3" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"><path d="M34 90 50 66 62 80 78 52"/><circle cx="135" cy="70" r="14"/><path d="M194 58H234M194 70H222M194 82H230"/></g></svg>';
+    if (key === 'edit') return o + '<rect x="24" y="30" width="110" height="18" rx="4" fill="rgba(238,239,240,.14)" stroke="rgba(238,239,240,.25)"/><rect x="70" y="56" width="150" height="18" rx="4" fill="rgba(181,179,179,.3)" stroke="#B5B3B3"/><rect x="24" y="82" width="84" height="18" rx="4" fill="rgba(238,239,240,.14)" stroke="rgba(238,239,240,.25)"/><rect x="120" y="82" width="96" height="18" rx="4" fill="rgba(238,239,240,.1)" stroke="rgba(238,239,240,.2)"/><g class="scan"><rect x="22" y="22" width="1.6" height="96" fill="#B5B3B3"/><path d="M16 19h13l-6.5 8z" fill="#B5B3B3"/></g></svg>';
+    if (key === 'logo') return o + '<path class="draw" pathLength="340" d="M30 96 C 52 30, 78 30, 92 70 S 128 118, 150 66 S 196 34, 242 74" fill="none" stroke="#B5B3B3" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="106" r="6" fill="#54575C"/><circle cx="196" cy="106" r="6" fill="#54575C"/></svg>';
+    var dots = ''; for (var j = 0; j < 4; j++) for (var i = 0; i < 9; i++) dots += '<circle class="dotp" style="animation-delay:' + ((i + j * 2) * .14).toFixed(2) + 's" cx="' + (34 + i * 25) + '" cy="' + (30 + j * 26) + '" r="3.6" fill="#B5B3B3"/>';
+    return o + dots + '</svg>';
+  }
+  function renderServicesHome() {
+    var host = $('#svc-home'); host.textContent = '';
+    S.services.items.forEach(function (s) {
+      var c = el('article', 'dcard'), m = el('div', 'motif'); m.setAttribute('aria-hidden', 'true'); m.innerHTML = motif(s.motif); c.appendChild(m);
+      var b = el('div', 'dbody'); b.appendChild(el('h3', null, s.title)); b.appendChild(el('p', null, s.summary));
+      if (s.deliverables && s.deliverables.length) { var ul = el('ul', 'chips'); s.deliverables.slice(0, 3).forEach(function (d) { ul.appendChild(el('li', null, d)); }); b.appendChild(ul); }
+      c.appendChild(b); host.appendChild(c);
+    });
+  }
+  function renderTools() {
+    var t = $('#tools-track'); t.textContent = '';
+    S.tools.items.forEach(function (n) { t.appendChild(el('span', null, n)); });
+    S.tools.items.forEach(function (n) { var s = el('span', null, n); s.setAttribute('aria-hidden', 'true'); t.appendChild(s); });
+  }
+  function renderTrust() {
+    var t = $('#trust'); t.textContent = '';
+    S.trust.items.forEach(function (it) { var d = el('div'); d.appendChild(el('b', null, it.value)); d.appendChild(el('span', null, it.label)); t.appendChild(d); });
+  }
+  function renderServicesPage() {
+    var host = $('#svc-page'); host.textContent = '';
+    S.services.items.forEach(function (s, i) {
+      var row = el('article', 'svc'), l = el('div'); l.appendChild(el('span', 'mono', (i < 9 ? '0' : '') + (i + 1))); l.appendChild(el('h3', null, s.title)); l.appendChild(el('p', null, s.summary)); row.appendChild(l);
+      var r = el('div');
+      if (s.deliverables && s.deliverables.length) { r.appendChild(el('span', 'mono', S.servicesPage.deliverablesLabel)); var ul = el('ul', 'dlist'); ul.style.marginTop = '12px'; s.deliverables.forEach(function (d) { ul.appendChild(el('li', null, d)); }); r.appendChild(ul); }
+      row.appendChild(r); host.appendChild(row);
+    });
+    var st = $('#steps'); st.textContent = ''; st.appendChild(el('span', 'fill')).setAttribute('aria-hidden', 'true');
+    S.servicesPage.workflow.forEach(function (w, i) { var d = el('div', 'step'); d.appendChild(el('span', 'mono', '0' + (i + 1))); d.appendChild(el('h3', null, w.title)); d.appendChild(el('p', null, w.text)); st.appendChild(d); });
+  }
+
+  /* ---------- about ---------- */
+  function renderAbout() {
+    var f = $('#facts'), L = S.about.factsLabels, P = S.profile; f.textContent = '';
+    [[L.name, P.name], [L.title, P.title], [L.experience, P.experience], [L.based, P.based], [L.since, P.since]].forEach(function (r) {
+      if (!r[1]) return; var d = el('div'); d.appendChild(el('dt', null, r[0])); d.appendChild(el('dd', null, r[1])); f.appendChild(d);
+    });
+    var tl = $('#timeline'); tl.textContent = '';
+    [S.about.current, S.about.previous].forEach(function (o) {
+      var it = el('article', 'tl-item'); it.appendChild(el('div', 'when', o.period));
+      var r = el('div'); r.appendChild(el('h3', null, o.role)); if (o.org) r.appendChild(el('span', 'org', o.org)); r.appendChild(el('p', null, o.text));
+      if (o.list && o.list.length) { r.appendChild(el('p', 'mono', o.includesLabel)); var ul = el('ul', 'dlist'); ul.style.marginTop = '10px'; o.list.forEach(function (d) { ul.appendChild(el('li', null, d)); }); r.appendChild(ul); }
+      it.appendChild(r); tl.appendChild(it);
+    });
+    var sk = $('#skills'); sk.textContent = ''; S.about.skills.forEach(function (s) { sk.appendChild(el('li', null, s)); });
+    var rc = $('#resume-cta'); rc.textContent = ''; var R = S.about.resume;
+    rc.appendChild(link('btn btn-solid', R.label, R.file, ARROW));
+    var pg = link('btn btn-ghost', R.pageLabel, R.pageHref); pg.removeAttribute('target'); rc.appendChild(pg);
+  }
+
+  /* ---------- contact ---------- */
+  function copyText(text, onDone) {
+    var ok = function () { onDone(true); }, no = function () { onDone(false); };
+    try { navigator.clipboard.writeText(text).then(ok, no); } catch (e) { no(); }
+  }
+  function renderContact() {
+    var C = S.contact, L = C.labels, d = $('#cinfo'); d.textContent = '';
+    var r1 = el('div'); r1.appendChild(el('dt', null, L.email)); var dd = el('dd'); var code = el('code', null, C.email); code.id = 'email-c'; dd.appendChild(code);
+    var cb = el('button', 'btn btn-ghost copy-link', L.copy); cb.type = 'button'; cb.setAttribute('data-copy', '#email-c'); dd.appendChild(el('br')); dd.appendChild(cb); r1.appendChild(dd); d.appendChild(r1);
+    [[L.location, C.location], [L.availability, C.availability], [L.whatsapp, C.whatsappNumber]].forEach(function (r) { if (!r[1]) return; var x = el('div'); x.appendChild(el('dt', null, r[0])); x.appendChild(el('dd', null, r[1])); d.appendChild(x); });
+    var ss = $('#c-social'); ss.textContent = ''; S.socials.forEach(function (s) { ss.appendChild(link('btn btn-ghost', s.label, s.url)); });
+    var sel = $('#f-type'); sel.textContent = ''; S.services.items.forEach(function (s) { sel.appendChild(el('option', null, s.title)); }); sel.appendChild(el('option', null, C.form.typeOther));
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-copy]'); if (!b) return;
+    var t = $(b.getAttribute('data-copy')); if (!t) return; var base = S.contact.labels.copy;
+    copyText(t.textContent.trim(), function (ok) {
+      b.textContent = ok ? S.contact.labels.copied : S.contact.form.error;
+      if (!ok) { var rg = document.createRange(); rg.selectNodeContents(t); var s = getSelection(); s.removeAllRanges(); s.addRange(rg); }
+      setTimeout(function () { b.textContent = base; }, 2400);
+    });
+  });
+  var form = $('#cform'), ready = $('#cready');
+  function setErr(id, msg) { $('#' + id).textContent = msg || ''; }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var F = S.contact.form, name = $('#f-name').value.trim(), email = $('#f-email').value.trim(), type = $('#f-type').value, budget = $('#f-budget').value.trim(), details = $('#f-details').value.trim();
+    var okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    setErr('e-name', name ? '' : F.errName); setErr('e-email', okEmail ? '' : F.errEmail); setErr('e-details', details ? '' : F.errDetails);
+    if (!name || !okEmail || !details) { var first = !name ? '#f-name' : (!okEmail ? '#f-email' : '#f-details'); $(first).focus(); return; }
+    var msg = 'Hi Hasan,\n\nI\'m ' + name + ' (' + email + ').\nProject type: ' + type + (budget ? '\nEstimated budget: ' + budget : '') + '\n\n' + details;
+    ready.textContent = '';
+    ready.appendChild(el('h3', null, F.readyTitle)); ready.appendChild(el('p', null, F.readyText)); ready.appendChild(el('pre', null, msg));
+    var act = el('div', 'cta-row'); act.style.justifyContent = 'flex-start';
+    var m = el('a', 'btn btn-solid', F.sendEmail); m.href = 'mailto:' + S.contact.email + '?subject=' + encodeURIComponent('Project enquiry from ' + name) + '&body=' + encodeURIComponent(msg); act.appendChild(m);
+    var w = el('a', 'btn btn-ghost', F.sendWhatsapp); setHref(w, 'https://wa.me/' + S.contact.whatsappNumber.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg)); act.appendChild(w);
+    var c = el('button', 'btn btn-ghost', F.copyMessage); c.type = 'button'; act.appendChild(c);
+    var ed = el('button', 'btn btn-ghost', F.edit); ed.type = 'button'; act.appendChild(ed);
+    ready.appendChild(act); var note = el('p', 'note'); note.setAttribute('role', 'status'); ready.appendChild(note);
+    c.addEventListener('click', function () { copyText(msg, function (ok) { note.textContent = ok ? F.copied : F.error; note.style.color = ok ? 'var(--accent)' : ''; }); });
+    ed.addEventListener('click', function () { ready.hidden = true; form.hidden = false; $('#f-details').focus(); });
+    form.hidden = true; ready.hidden = false; ready.scrollIntoView({ block: 'nearest' });
+  });
+
+  /* ---------- footer ---------- */
+  function renderFooter() {
+    var fl = $('#f-links'); fl.textContent = ''; S.nav.forEach(function (n) { var li = el('li'), a = el('a', null, n.label); a.href = n.href; li.appendChild(a); fl.appendChild(li); });
+    var fs = $('#f-social'); fs.textContent = ''; S.socials.forEach(function (s) { var li = el('li'); li.appendChild(link('', s.label, s.url)); fs.appendChild(li); });
+    var fm = $('#f-mail'); fm.textContent = S.contact.email; fm.href = 'mailto:' + S.contact.email;
+  }
+  $('#totop').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+
+  /* ---------- reel video controls ---------- */
+  var v = $('#reelv'), tc = $('#tc'), pp = $('#pp'), sn = $('#snd'), sc = $('#scrub'), du = $('#dur');
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function paint() {
+    var t = v.currentTime || 0, d = v.duration || 0;
+    tc.textContent = '00:' + pad(Math.floor(t)) + ':' + pad(Math.floor((t % 1) * 30));
+    var p = d ? Math.min(1, t / d) : 0; sc.style.setProperty('--prog', p.toFixed(4)); sc.setAttribute('aria-valuenow', Math.round(p * 100));
+  }
+  function setPP() { var pl = !v.paused; pp.setAttribute('aria-pressed', pl ? 'true' : 'false'); pp.setAttribute('aria-label', pl ? 'Pause' : 'Play'); }
+  v.addEventListener('loadedmetadata', function () { if (isFinite(v.duration)) du.textContent = 'Loop 00:' + pad(Math.round(v.duration)); paint(); });
+  v.addEventListener('play', setPP); v.addEventListener('pause', setPP);
+  if (reduce) { v.removeAttribute('autoplay'); v.pause(); }
+  setPP();
+  pp.addEventListener('click', function () { if (v.paused) { var r = v.play(); if (r && r.catch) r.catch(function () {}); } else v.pause(); });
+  sn.addEventListener('click', function () { v.muted = !v.muted; sn.setAttribute('aria-pressed', v.muted ? 'false' : 'true'); sn.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off'); });
+  var drag = false;
+  function seek(e) { var r = sc.getBoundingClientRect(), p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); if (v.duration) { v.currentTime = p * v.duration; paint(); } }
+  sc.addEventListener('pointerdown', function (e) { drag = true; try { sc.setPointerCapture(e.pointerId); } catch (x) {} seek(e); });
+  sc.addEventListener('pointermove', function (e) { if (drag) seek(e); });
+  sc.addEventListener('pointerup', function () { drag = false; });
+  sc.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { v.currentTime = Math.min(v.duration || 0, v.currentTime + 1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { v.currentTime = Math.max(0, v.currentTime - 1); e.preventDefault(); }
+    paint();
+  });
+  (function tick() { if (!document.hidden && !$('[data-view="home"]').hidden) paint(); requestAnimationFrame(tick); })();
+
+  /* ---------- hero dust ---------- */
+  var cv = $('#dust'), dust = { on: true, size: function () {}, redraw: function () {} };
+  if (cv && cv.getContext) {
+    var ctx = cv.getContext('2d'), w = 0, h = 0, dpr = 1, P = [];
+    dust.size = function () {
+      var r = cv.parentElement.getBoundingClientRect(); if (!r.width) return; dpr = Math.min(window.devicePixelRatio || 1, 2); w = r.width; h = r.height;
+      cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      P = []; var n = Math.round(Math.min(70, w / 16));
+      for (var i = 0; i < n; i++) P.push({ x: Math.random() * w, y: Math.random() * h * .8, r: Math.random() * 1.5 + .4, vx: (Math.random() - .5) * .15, vy: Math.random() * .22 + .04, a: Math.random() * .5 + .15 });
+      dust.redraw();
+    };
+    dust.redraw = function () {
+      ctx.clearRect(0, 0, w, h);
+      P.forEach(function (p) {
+        var inBeam = 1 - Math.min(1, Math.abs(p.x - w / 2) / (w * .34 * (.35 + p.y / h)));
+        ctx.fillStyle = 'rgba(181,179,179,' + (p.a * (.25 + inBeam * .75)).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+        if (!reduce) { p.x += p.vx; p.y += p.vy; if (p.y > h * .85) { p.y = -4; p.x = Math.random() * w; } if (p.x < 0) p.x = w; if (p.x > w) p.x = 0; }
+      });
+    };
+    window.addEventListener('resize', function () { if (!$('[data-view="home"]').hidden) dust.size(); });
+    if (!reduce) (function loop() { if (dust.on && !document.hidden && !$('[data-view="home"]').hidden && w) dust.redraw(); requestAnimationFrame(loop); })();
+    if (!reduce && 'IntersectionObserver' in window) new IntersectionObserver(function (e) { dust.on = e[0].isIntersecting; }).observe(cv.parentElement);
+  }
+
+  /* ---------- pointer light on cards + services scrub ---------- */
+  document.addEventListener('pointermove', function (e) {
+    var t = e.target.closest && e.target.closest('.thumb'); if (!t) return;
+    var r = t.getBoundingClientRect(); t.parentElement.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.parentElement.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+  function scrub() {
+    var steps = $('#steps'); if (!steps || steps.offsetParent === null) return;
+    var line = window.innerHeight * .62, r = steps.getBoundingClientRect();
+    steps.style.setProperty('--p', Math.max(0, Math.min(1, (line - r.top) / r.height)).toFixed(3));
+    $$('.step', steps).forEach(function (it) { it.classList.toggle('on', it.getBoundingClientRect().top < line); });
+  }
+  window.addEventListener('scroll', scrub, { passive: true }); window.addEventListener('resize', scrub);
+
+  /* ---------- routing: #home #work #about #services #contact #project-<slug> ---------- */
+  var VIEWS = ['home', 'work', 'about', 'services', 'contact', 'studio'];
+  function route() {
+    var h = (location.hash || '#home').slice(1) || 'home', view = h, slug = null;
+    if (h.indexOf('project-') === 0) { slug = h.slice(8); view = 'project'; }
+    else if (h === 'admin') view = 'admin';
+    else if (VIEWS.indexOf(h) < 0) view = 'notfound';
+    if (view === 'project' && !renderProject(slug)) view = 'notfound';
+    $$('.view').forEach(function (n) { n.hidden = n.getAttribute('data-view') !== view; });
+    var cur = view === 'project' ? 'work' : view;
+    $$('[data-route]').forEach(function (a) { if (a.getAttribute('data-route') === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    closeMenu();
+    $$('#pv video').forEach(function (x) { x.pause(); });
+    if (view === 'home') { dust.size(); if (!reduce && v.paused) { var r = v.play(); if (r && r.catch) r.catch(function () {}); } } else { v.pause(); }
+    if (view === 'contact') { form.hidden = false; ready.hidden = true; }
+    if (view === 'admin' && API.onAdmin) API.onAdmin();
+    window.scrollTo(0, 0);
+    scrub();
+  }
+
+  /* ---------- boot ---------- */
+  var reelSrc0 = $('#reelv source').getAttribute('src'), reelPoster0 = v.getAttribute('poster');
+  function applyReel() {
+    var src = S.hero.reelSrc || reelSrc0, poster = S.hero.reelPoster || reelPoster0, so = $('#reelv source');
+    if (so.getAttribute('src') !== src) { so.setAttribute('src', src); v.load(); if (!reduce && !$('[data-view="home"]').hidden) { var r = v.play(); if (r && r.catch) r.catch(function () {}); } }
+    if (v.getAttribute('poster') !== poster) v.setAttribute('poster', poster);
+  }
+  function refresh() {
+    buildNav(); bind(document);
+    if (activeCat && S.work.categories.indexOf(activeCat) < 0) activeCat = null;
+    renderServicesHome(); renderTools(); renderTrust(); renderFeatured(); renderFilters(); renderWork();
+    renderServicesPage(); renderAbout(); renderContact(); renderFooter(); applyReel();
+    $$('[data-copy]').forEach(function (b) { if (!b.textContent) b.textContent = S.contact.labels.copy; });
+    var h = location.hash.slice(1);
+    if (h.indexOf('project-') === 0 && !renderProject(h.slice(8))) location.hash = '#work';
+    $$('[data-route]').forEach(function (a) { var cur = h.indexOf('project-') === 0 ? 'work' : (h || 'home'); if (a.getAttribute('data-route') === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (API.onRefresh) API.onRefresh();
+    scrub();
+  }
+  var API = window.__site = { refresh: refresh, onAdmin: null, onRefresh: null, setAdmin: function (on) { $('#adminlink').hidden = !on; } };
+  refresh();
+  $('#scrollcue').addEventListener('click', function () { $('#featured').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>

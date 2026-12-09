@@ -1,0 +1,308 @@
+<script>
+(function () {
+  'use strict';
+  var S = window.SITE, DEF = window.SITE_DEFAULT, API = window.__site;
+  if (!S || !DEF || !API) return;
+
+  var TABS = [
+    ['hero', 'Hero', 'Headline, intro and buttons on the home page. The accent text must be the last words of the headline.'],
+    ['projects', 'Projects', 'Add, edit, reorder and delete your work. Upload thumbnails, videos and images here.'],
+    ['studio', 'Free logo tool', 'Text for the free logo animation page and its call to action.'],
+    ['work', 'Work page', 'Page text and the category list used for filtering.'],
+    ['featured', 'Home: featured work', 'Heading above the featured projects (the first 6 projects show here).'],
+    ['services', 'Services', 'Service cards on the home page and the Services page.'],
+    ['servicesPage', 'Services page', 'Workflow steps and the quote call to action.'],
+    ['tools', 'Tools', 'Names in the scrolling tools strip.'],
+    ['trust', 'Highlights', 'The three highlight numbers on the home page.'],
+    ['teaser', 'Home: about teaser', 'Short about block on the home page.'],
+    ['about', 'About page', 'Intro, philosophy, experience, skills and resume links.'],
+    ['profile', 'Profile facts', 'Name, title and facts shown on the About page.'],
+    ['contact', 'Contact', 'Email, WhatsApp number, page text and form labels.'],
+    ['socials', 'Social links', 'Links shown on the Contact page and in the footer.'],
+    ['footer', 'Footer', 'Footer text.'],
+    ['nav', 'Navigation', 'Menu links.'],
+    ['navCta', 'Header button', 'The button at the right of the header.'],
+    ['finalCta', 'Home: final CTA', 'The closing call to action on the home page.']
+  ];
+  var MEDIA = { 'hero.reelSrc': 'video', 'hero.reelPoster': 'image' };
+  var MOTIFS = ['ease', 'ui', 'film', 'edit', 'logo', 'ai'];
+
+  var db = null, user = null, canEdit = false, assets = null, saved = {}, lastSig = '';
+  var root = function () { return document.getElementById('admin-root'); };
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function merge(d, s) {
+    if (Array.isArray(s) || s === null || typeof s !== 'object' || d === null || typeof d !== 'object' || Array.isArray(d)) return clone(s);
+    var o = clone(d); Object.keys(s).forEach(function (k) { o[k] = k in d ? merge(d[k], s[k]) : clone(s[k]); }); return o;
+  }
+
+  /* ---------- live content for everyone ---------- */
+  function applyAll() {
+    Object.keys(DEF).forEach(function (k) { S[k] = Object.prototype.hasOwnProperty.call(saved, k) ? merge(DEF[k], saved[k]) : clone(DEF[k]); });
+    var sig = JSON.stringify(S); if (sig === lastSig) return; lastSig = sig; API.refresh();
+  }
+  lastSig = JSON.stringify(S);
+
+  function init() {
+    if (!window.claude || !window.claude.use) return;
+    Promise.all([window.claude.use('db'), window.claude.use('user'), window.claude.use('assets')]).then(function (r) {
+      db = r[0]; user = r[1]; assets = r[2];
+      if (!db) return;
+      db.collection('content').onSnapshot(function (snap) {
+        saved = {};
+        snap.docs.forEach(function (d) { var x = d.data(); if (x && 'v' in x && Object.prototype.hasOwnProperty.call(DEF, d.id)) saved[d.id] = x.v; });
+        applyAll();
+      }, function () {});
+      if (user) Promise.resolve(user.canEdit()).then(function (v) { canEdit = !!v; API.setAdmin(canEdit); if (location.hash === '#admin') render(); }, function () {});
+      if (location.hash === '#admin') render();
+    }).catch(function () {});
+  }
+
+  /* ---------- admin UI ---------- */
+  var cur = null, draft = null, dirty = false, pendingTab = null, editing = null, resetArm = false, built = false;
+  var statusEl, saveBtn, resetBtn, main, tabsEl;
+
+  function human(k) { var t = k.replace(/([A-Z])/g, ' $1').replace(/[_-]/g, ' ').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function status(msg, cls) { if (!statusEl) return; statusEl.textContent = msg; statusEl.className = 'st' + (cls ? ' ' + cls : ''); }
+  function touch() { dirty = true; resetArm = false; if (resetBtn) resetBtn.textContent = 'Reset to default'; status('Unsaved changes', ''); if (saveBtn) saveBtn.disabled = false; }
+
+  function inputField(holder, k, label, opts) {
+    opts = opts || {}; var f = el('div', 'field'), id = 'ad' + Math.random().toString(36).slice(2, 9);
+    var lab = el('label', null, label); lab.htmlFor = id; f.appendChild(lab);
+    var val = holder[k] == null ? '' : holder[k], inp;
+    if (opts.options) {
+      inp = el('select'); opts.options.forEach(function (o) { var op = el('option', null, o); op.value = o; inp.appendChild(op); });
+      if (opts.options.indexOf(val) < 0) { var x = el('option', null, val || '—'); x.value = val; inp.insertBefore(x, inp.firstChild); }
+      inp.value = val;
+    } else if (opts.long || String(val).length > 80 || String(val).indexOf('\n') >= 0) {
+      inp = el('textarea'); inp.value = val; inp.rows = Math.min(9, Math.max(2, Math.ceil(String(val).length / 70) + 1));
+    } else { inp = el('input'); inp.type = opts.type || 'text'; inp.value = val; }
+    inp.id = id;
+    inp.addEventListener('input', function () { holder[k] = opts.number ? Number(inp.value) : inp.value; touch(); });
+    f.appendChild(inp);
+    if (opts.note) f.appendChild(el('span', 'sm', opts.note));
+    return f;
+  }
+  function checkField(holder, k, label) {
+    var w = el('label', 'ad-check'), c = el('input'); c.type = 'checkbox'; c.checked = !!holder[k];
+    c.addEventListener('change', function () { holder[k] = c.checked; touch(); }); w.appendChild(c); w.appendChild(el('span', null, label)); return w;
+  }
+  function upDown(arr, i, rerender) {
+    var b = el('div', 'ad-btns');
+    var u = el('button', 'ad-ico', '↑'), d = el('button', 'ad-ico', '↓'), x = el('button', 'ad-ico danger', '✕');
+    [u, d, x].forEach(function (n) { n.type = 'button'; });
+    u.setAttribute('aria-label', 'Move up'); d.setAttribute('aria-label', 'Move down'); x.setAttribute('aria-label', 'Remove');
+    u.disabled = i === 0; d.disabled = i === arr.length - 1;
+    u.onclick = function () { arr.splice(i - 1, 0, arr.splice(i, 1)[0]); touch(); rerender(); };
+    d.onclick = function () { arr.splice(i + 1, 0, arr.splice(i, 1)[0]); touch(); rerender(); };
+    x.onclick = function () { arr.splice(i, 1); touch(); rerender(); };
+    b.appendChild(u); b.appendChild(d); b.appendChild(x); return b;
+  }
+  function stringList(arr, label) {
+    var box = el('div', 'field'), lab = el('label', null, label), list = el('div', 'ad-list');
+    box.appendChild(lab); box.appendChild(list);
+    function draw() {
+      list.textContent = '';
+      arr.forEach(function (_, i) {
+        var row = el('div', 'ad-row'), long = String(arr[i]).length > 80, inp = el(long ? 'textarea' : 'input'); if (long) inp.rows = Math.min(8, Math.ceil(String(arr[i]).length / 60) + 1); else inp.type = 'text'; inp.value = arr[i]; inp.setAttribute('aria-label', label + ' ' + (i + 1));
+        inp.addEventListener('input', function () { arr[i] = inp.value; touch(); });
+        row.appendChild(inp); row.appendChild(upDown(arr, i, draw)); list.appendChild(row);
+      });
+      var add = el('button', 'btn btn-ghost ad-add', '+ Add'); add.type = 'button'; add.onclick = function () { arr.push(''); touch(); draw(); var ins = list.querySelectorAll('input'); ins[ins.length - 1].focus(); };
+      list.appendChild(add);
+    }
+    draw(); return box;
+  }
+  function blank(o) {
+    if (Array.isArray(o)) return [];
+    if (o && typeof o === 'object') { var r = {}; Object.keys(o).forEach(function (k) { r[k] = blank(o[k]); }); return r; }
+    return typeof o === 'boolean' ? false : (typeof o === 'number' ? 0 : '');
+  }
+  function objectList(arr, label, path) {
+    var box = el('div', 'ad-list'), lab = el('div', 'field'); lab.appendChild(el('label', null, label)); box.appendChild(lab);
+    var wrap = el('div', 'ad-list'); box.appendChild(wrap);
+    function draw() {
+      wrap.textContent = '';
+      arr.forEach(function (item, i) {
+        var it = el('div', 'ad-item'), h = el('header'), body = el('div');
+        h.appendChild(el('span', null, (i + 1) + '. ' + (item.title || item.label || item.name || item.role || item.value || 'Item')));
+        h.appendChild(upDown(arr, i, draw)); it.appendChild(h);
+        Object.keys(item).forEach(function (k) { build(body, item, k, path); }); it.appendChild(body); wrap.appendChild(it);
+      });
+      var add = el('button', 'btn btn-ghost ad-add', '+ Add item'); add.type = 'button';
+      add.onclick = function () { arr.push(arr.length ? blank(arr[0]) : {}); touch(); draw(); }; wrap.appendChild(add);
+    }
+    draw(); return box;
+  }
+
+  /* ---------- media ---------- */
+  function mediaField(holder, k, label, kind) {
+    var box = el('div', 'ad-media'), lab = el('div', 'field'); lab.appendChild(el('label', null, label)); box.appendChild(lab);
+    var pv = el('div'), path = el('div', 'path'), acts = el('div', 'acts'), st = el('div', 'st');
+    var file = el('input'); file.type = 'file'; file.accept = kind === 'video' ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml';
+    var up = el('button', 'btn btn-ghost ad-add'), rm = el('button', 'btn btn-ghost ad-add', 'Remove'); up.type = 'button'; rm.type = 'button';
+    function draw() {
+      pv.textContent = ''; var v = holder[k];
+      if (v) { var m = el(kind === 'video' ? 'video' : 'img', 'pv'); if (kind === 'video') { m.controls = true; m.preload = 'metadata'; m.muted = true; m.src = v; } else { m.src = v; m.alt = ''; } pv.appendChild(m); }
+      path.textContent = v || 'Nothing uploaded'; up.textContent = v ? 'Replace' : 'Upload ' + kind; rm.hidden = !v;
+    }
+    up.onclick = function () { if (!assets) { st.textContent = 'Uploads are not available in this view.'; return; } file.click(); };
+    rm.onclick = function () { holder[k] = ''; touch(); draw(); };
+    file.onchange = function () {
+      var f = file.files[0]; if (!f) return;
+      if (f.size > 20 * 1024 * 1024) { st.textContent = 'File is over 20 MB. Compress it first, or use a shorter clip.'; file.value = ''; return; }
+      st.textContent = 'Uploading ' + f.name + '…'; up.disabled = true;
+      assets.upload(f).then(function (r) { holder[k] = '/_blob/' + r.id; st.textContent = 'Uploaded. Save to publish.'; touch(); draw(); }, function (e) {
+        var c = e && e.code; st.textContent = c === 'too_large' ? 'File too large.' : c === 'unsupported_type' ? 'File type not supported (use PNG, JPG, WebP, SVG, MP4 or WebM).' : c === 'quota_or_state' ? 'Storage is full.' : 'Upload failed. Try again.';
+      }).then(function () { up.disabled = false; file.value = ''; });
+    };
+    acts.appendChild(up); acts.appendChild(rm); acts.appendChild(file);
+    [pv, path, acts, st].forEach(function (n) { box.appendChild(n); }); draw(); return box;
+  }
+
+  /* ---------- generic builder ---------- */
+  function build(parent, holder, k, path) {
+    var v = holder[k], label = human(k), full = path.concat(k).join('.');
+    if (MEDIA[full]) parent.appendChild(mediaField(holder, k, label + ' (leave empty to use the built-in)', MEDIA[full]));
+    else if (typeof v === 'string') {
+      var o = {}; if (k === 'motif') o.options = MOTIFS; if (/Accent$/.test(k)) o.note = 'Must be the exact last words of the matching headline.';
+      if (/(^|\.)(description|text|summary|intro|philosophy|paragraphs)$/i.test(k)) o.long = true;
+      parent.appendChild(inputField(holder, k, label, o));
+    } else if (typeof v === 'boolean') parent.appendChild(checkField(holder, k, label));
+    else if (typeof v === 'number') parent.appendChild(inputField(holder, k, label, { type: 'number', number: true }));
+    else if (Array.isArray(v)) {
+      if (!v.length || typeof v[0] === 'string') parent.appendChild(stringList(v, label));
+      else parent.appendChild(objectList(v, label, path.concat(k)));
+    } else if (v && typeof v === 'object') {
+      var fs = el('fieldset'); fs.appendChild(el('legend', null, label));
+      Object.keys(v).forEach(function (kk) { build(fs, v, kk, path.concat(k)); }); parent.appendChild(fs);
+    }
+  }
+
+  /* ---------- projects ---------- */
+  function slugify(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'project'; }
+  function cleanProjects(list) {
+    return list.map(function (p) {
+      var o = {}; Object.keys(p).forEach(function (k) {
+        if (k.charAt(0) === '_') return; var v = p[k]; if (v === '' || v == null || (Array.isArray(v) && !v.length)) return;
+        if (Array.isArray(v)) v = v.filter(function (x) { return x !== ''; }); o[k] = v;
+      }); return o;
+    });
+  }
+  function projectList() {
+    main.textContent = '';
+    main.appendChild(el('h2', null, 'Projects')); main.appendChild(el('p', 'ad-hint', TABS[1][2]));
+    var list = el('div', 'ad-plist');
+    draft.forEach(function (p, i) {
+      var row = el('div', 'ad-prow'), th = el('div', 'th'), mid = el('div'), btns = el('div', 'ad-btns');
+      if (p.thumb) th.style.backgroundImage = 'url("' + String(p.thumb).replace(/"/g, '%22') + '")';
+      var b = el('b', null, p.title || 'Untitled'); mid.appendChild(b); mid.appendChild(el('small', null, (p.category || 'No category') + ' · ' + (p.type || '—')));
+      var ed = el('button', 'ad-ico', 'Edit'); ed.type = 'button'; ed.onclick = function () { editing = i; projectForm(); };
+      btns.appendChild(ed); var ud = upDown(draft, i, projectList); Array.prototype.slice.call(ud.children).forEach(function (n) { btns.appendChild(n); });
+      row.appendChild(th); row.appendChild(mid); row.appendChild(btns); list.appendChild(row);
+    });
+    main.appendChild(list);
+    var add = el('button', 'btn btn-solid ad-add', '+ Add project'); add.type = 'button';
+    add.onclick = function () {
+      draft.push({ title: 'New project', slug: 'new-project', category: S.work.categories[0] || '', type: 'Video', description: '', featured: true });
+      var p = draft[draft.length - 1], base = 'new-project', n = 1; while (draft.some(function (q) { return q !== p && q.slug === p.slug; })) p.slug = base + '-' + (++n);
+      touch(); editing = draft.length - 1; projectForm();
+    };
+    main.appendChild(add);
+    if (!draft.length) main.appendChild(el('p', 'ad-hint', 'No projects yet. Add your first one.'));
+  }
+  function projectForm() {
+    var p = draft[editing]; main.textContent = '';
+    var back = el('button', 'btn btn-ghost ad-add', '← All projects'); back.type = 'button'; back.onclick = projectList; main.appendChild(back);
+    main.appendChild(el('h2', null, p.title || 'Project'));
+    var f = el('div', 'ad-list');
+    var t = inputField(p, 'title', 'Title'); t.querySelector('input').addEventListener('input', function () {
+      if (p._auto || /^new-project/.test(p.slug || '')) { p._auto = true; var s = slugify(p.title), base = s, n = 1; while (draft.some(function (q) { return q !== p && q.slug === s; })) s = base + '-' + (++n); p.slug = s; slugEl.textContent = 'Page link: #project-' + p.slug; }
+    });
+    f.appendChild(t);
+    var slugEl = el('p', 'ad-hint', 'Page link: #project-' + p.slug); f.appendChild(slugEl);
+    f.appendChild(inputField(p, 'category', 'Category', { options: S.work.categories }));
+    f.appendChild(inputField(p, 'type', 'Project type', { options: ['Video', 'Image'] }));
+    f.appendChild(checkField(p, 'featured', 'Show in “featured work” on the home page'));
+    f.appendChild(inputField(p, 'description', 'Short description (shown on the card)', { long: true }));
+    f.appendChild(mediaField(p, 'thumb', 'Thumbnail image', 'image'));
+    f.appendChild(mediaField(p, 'video', 'Video (MP4/WebM, max 20 MB). Adding a video creates the detail page.', 'video'));
+    f.appendChild(mediaField(p, 'poster', 'Video poster image (optional)', 'image'));
+    var imgs = el('fieldset'); imgs.appendChild(el('legend', null, 'Gallery images (detail page)'));
+    if (!Array.isArray(p.images)) p.images = [];
+    var holder = el('div', 'ad-list'); imgs.appendChild(holder);
+    function drawImgs() {
+      holder.textContent = '';
+      p.images.forEach(function (_, i) {
+        var row = el('div', 'ad-item'), h = el('header'), b = el('div'); h.appendChild(el('span', null, 'Image ' + (i + 1))); h.appendChild(upDown(p.images, i, drawImgs)); row.appendChild(h);
+        b.appendChild(mediaField(p.images, i, 'Image', 'image')); row.appendChild(b); holder.appendChild(row);
+      });
+      var add = el('button', 'btn btn-ghost ad-add', '+ Add image'); add.type = 'button'; add.onclick = function () { p.images.push(''); touch(); drawImgs(); }; holder.appendChild(add);
+    }
+    drawImgs(); f.appendChild(imgs);
+    f.appendChild(checkField(p, 'detail', 'Create a detail page even without media'));
+    var info = el('fieldset'); info.appendChild(el('legend', null, 'Project details (all optional)'));
+    ['client', 'role', 'year', 'duration', 'liveUrl'].forEach(function (k) { info.appendChild(inputField(p, k, human(k === 'liveUrl' ? 'live link (https://…)' : k))); });
+    if (!Array.isArray(p.software)) p.software = []; info.appendChild(stringList(p.software, 'Software used'));
+    ['intro', 'challenge', 'approach', 'output', 'outcome'].forEach(function (k) { info.appendChild(inputField(p, k, human(k), { long: true })); });
+    if (!Array.isArray(p.process)) p.process = []; info.appendChild(stringList(p.process, 'Process steps'));
+    f.appendChild(info);
+    var del = el('button', 'btn btn-ghost ad-add', 'Delete this project'), arm = false; del.type = 'button';
+    del.onclick = function () { if (!arm) { arm = true; del.textContent = 'Click again to delete'; return; } draft.splice(editing, 1); touch(); projectList(); };
+    f.appendChild(del); main.appendChild(f);
+  }
+
+  /* ---------- tabs, save, reset ---------- */
+  function selectTab(key) {
+    cur = key; draft = clone(S[key]); dirty = false; pendingTab = null; editing = null; resetArm = false;
+    Array.prototype.forEach.call(tabsEl.children, function (b) { b.setAttribute('aria-current', b.dataset.key === key ? 'true' : 'false'); });
+    var t = TABS.filter(function (x) { return x[0] === key; })[0];
+    if (key === 'projects') projectList();
+    else {
+      main.textContent = ''; main.appendChild(el('h2', null, t[1])); main.appendChild(el('p', 'ad-hint', t[2]));
+      var f = el('div', 'ad-list'); var h = { v: draft };
+      if (Array.isArray(draft) || typeof draft !== 'object') build(f, h, 'v', [key]); else Object.keys(draft).forEach(function (k) { build(f, draft, k, [key]); });
+      main.appendChild(f);
+    }
+    saveBtn.disabled = true; resetBtn.textContent = 'Reset to default'; status(saved[key] !== undefined ? 'Showing your saved version' : 'Showing the built-in version', '');
+  }
+  function errText(e) { var c = e && e.code; return c === 'quota_exceeded' ? 'Storage is full.' : c === 'invalid_argument' ? 'Could not save (is this the owner account? or the text is too large).' : c === 'resource_exhausted' ? 'Too many saves, wait a moment.' : 'Could not save. Check your connection and try again.'; }
+  function save() {
+    if (!db || !cur) return; saveBtn.disabled = true; status('Saving…', '');
+    var val = cur === 'projects' ? cleanProjects(draft) : draft;
+    db.doc('content/' + cur).set({ v: val }).then(function () {
+      saved[cur] = clone(val); dirty = false; applyAll(); draft = clone(S[cur]); status('Saved. Your site is updated.', 'ok');
+      if (cur === 'projects') { if (editing != null) { editing = null; } projectList(); }
+    }, function (e) { saveBtn.disabled = false; status(errText(e), 'bad'); });
+  }
+  function reset() {
+    if (!resetArm) { resetArm = true; resetBtn.textContent = 'Click again to reset'; return; }
+    db.doc('content/' + cur).delete().then(function () { delete saved[cur]; applyAll(); selectTab(cur); status('Reset to the built-in version.', 'ok'); }, function (e) { status(errText(e), 'bad'); });
+  }
+
+  function render() {
+    var r = root(); if (!r) return;
+    if (!window.claude || !db) { r.textContent = ''; r.appendChild(el('h1', null, 'Admin')); r.appendChild(el('div', 'ad-msg', db === null && window.claude ? 'Loading… If this stays, open the page inside Claude while signed in.' : 'The admin panel only works when this page is opened inside Claude, signed in as the owner.')); return; }
+    if (!canEdit) { r.textContent = ''; r.appendChild(el('h1', null, 'Admin')); r.appendChild(el('div', 'ad-msg', user ? 'Only the owner (or an editor) can change the content.' : 'Checking access…')); return; }
+    if (built) return; built = true;
+    r.textContent = '';
+    r.appendChild(el('h1', null, 'Site admin')); r.appendChild(el('p', 'lede', 'Edit your content and press Save. The live site updates right away, no republish needed.'));
+    var shell = el('div', 'ad-shell'); tabsEl = el('nav', 'ad-tabs'); tabsEl.setAttribute('aria-label', 'Sections');
+    TABS.forEach(function (t) {
+      var b = el('button', null, t[1]); b.type = 'button'; b.dataset.key = t[0];
+      b.onclick = function () { if (dirty && pendingTab !== t[0]) { pendingTab = t[0]; status('Unsaved changes. Click the tab again to discard them.', 'bad'); return; } selectTab(t[0]); };
+      tabsEl.appendChild(b);
+    });
+    var col = el('div', 'ad-main'); main = el('div', 'ad-main');
+    var bar = el('div', 'ad-bar'); statusEl = el('span', 'st'); statusEl.setAttribute('role', 'status');
+    saveBtn = el('button', 'btn btn-solid', 'Save'); saveBtn.type = 'button'; saveBtn.disabled = true; saveBtn.onclick = save;
+    resetBtn = el('button', 'btn btn-ghost', 'Reset to default'); resetBtn.type = 'button'; resetBtn.onclick = reset;
+    var view = el('a', 'btn btn-ghost', 'View site'); view.href = '#home';
+    [statusEl, view, resetBtn, saveBtn].forEach(function (n) { bar.appendChild(n); });
+    col.appendChild(main); col.appendChild(bar); shell.appendChild(tabsEl); shell.appendChild(col); r.appendChild(shell);
+    selectTab('hero');
+  }
+  API.onAdmin = render;
+  init();
+})();
+</script>
