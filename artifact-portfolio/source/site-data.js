@@ -104,6 +104,33 @@ window.SITE = {
     ]
   },
 
+  clients: {
+    label: "Selected Clients",
+    heading: "Trusted by Brands and Teams I've Worked With.",
+    headingAccent: "I've Worked With.",
+    items: [
+      { name: "Daily Star", logo: "", hideName: false, whiten: false },
+      { name: "Arong", logo: "", hideName: false, whiten: false },
+      { name: "Brack", logo: "", hideName: false, whiten: false },
+      { name: "ICT Award", logo: "", hideName: false, whiten: false },
+      { name: "Ldiva", logo: "", hideName: false, whiten: false },
+      { name: "Amar Instructor", logo: "", hideName: false, whiten: false },
+      { name: "It Schorlas BD", logo: "", hideName: false, whiten: false },
+      { name: "Nokshibrand", logo: "", hideName: false, whiten: false },
+      { name: "eExpertize Digital Agency", logo: "", hideName: false, whiten: false },
+      { name: "Multimedia Gen", logo: "", hideName: false, whiten: false },
+      { name: "Bramhanbaria Digital press & metallic point", logo: "", hideName: false, whiten: false },
+      { name: "Chanamukhi", logo: "", hideName: false, whiten: false },
+      { name: "Ldiqo", logo: "", hideName: false, whiten: false },
+      { name: "Ashra", logo: "", hideName: false, whiten: false },
+      { name: "GUK EYE HOSPITAL", logo: "", hideName: false, whiten: false },
+      { name: "ADXCEL", logo: "", hideName: false, whiten: false },
+      { name: "RABA", logo: "", hideName: false, whiten: false },
+      { name: "BTMXHOST", logo: "", hideName: false, whiten: false },
+      { name: "Smart Parcel Tracker", logo: "", hideName: false, whiten: false }
+    ]
+  },
+
   tools: {
     label: "My Creative Toolkit",
     heading: "The Tools Behind the Creativity.",

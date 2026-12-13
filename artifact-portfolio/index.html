@@ -614,6 +614,27 @@ a.wcard { cursor: pointer; }
 .st-up[hidden] { display: none !important; }
 .st-up p { margin: 0; color: var(--text); font-size: .95rem; flex: 1 1 240px; }
 .st-actions .btn:disabled, .st-more .btn:disabled { opacity: .5; cursor: progress; }
+
+/* clients */
+.clients { padding: clamp(28px, 4vw, 48px) 0 clamp(36px, 5vw, 64px); overflow: hidden; }
+.cl-head { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; margin-bottom: clamp(20px, 3vw, 32px); }
+.cl-head h2 { font-size: clamp(1.25rem, 2.4vw, 1.75rem); max-width: 28ch; }
+.cl-rows { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter-r) 0 var(--gutter-l); -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.cl-row { overflow: hidden; }
+.cl-track { display: flex; align-items: center; width: max-content; gap: clamp(40px, 6vw, 72px); padding: 6px 0; animation: cl-l linear infinite; }
+.cl-rows:hover .cl-track { animation-play-state: paused; }
+.cl-item { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; color: var(--mute); opacity: .72; transition: opacity .25s, color .25s; }
+.cl-item:hover { opacity: 1; color: var(--text); }
+.cl-item b { font-weight: 600; font-size: 1.05rem; letter-spacing: -.01em; color: inherit; }
+.cl-item i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line-2); font: 400 .9rem/1 var(--f-display, inherit); font-style: normal; color: var(--accent); }
+.cl-logo { display: block; height: 30px; width: auto; max-width: 150px; object-fit: contain; }
+.cl-logo.w { filter: brightness(0) invert(1); }
+@keyframes cl-l { to { transform: translateX(calc(-50% - clamp(20px, 3vw, 36px))); } }
+@media (prefers-reduced-motion: reduce) {
+  .cl-track { flex-wrap: wrap; width: auto; justify-content: center; row-gap: 22px; }
+  .cl-track [aria-hidden] { display: none; }
+  .cl-rows { -webkit-mask-image: none; mask-image: none; }
+}
 </style>
 <script>
 /* =====================================================================
@@ -719,6 +740,33 @@ window.SITE = {
       { title: "AI-Powered Visual Content", motif: "ai",
         summary: "Combining creative direction, motion design, and AI-powered tools to produce compelling product visuals and commercial content.",
         deliverables: [] }
+    ]
+  },
+
+  clients: {
+    label: "Selected Clients",
+    heading: "Trusted by Brands and Teams I've Worked With.",
+    headingAccent: "I've Worked With.",
+    items: [
+      { name: "Daily Star", logo: "", hideName: false, whiten: false },
+      { name: "Arong", logo: "", hideName: false, whiten: false },
+      { name: "Brack", logo: "", hideName: false, whiten: false },
+      { name: "ICT Award", logo: "", hideName: false, whiten: false },
+      { name: "Ldiva", logo: "", hideName: false, whiten: false },
+      { name: "Amar Instructor", logo: "", hideName: false, whiten: false },
+      { name: "It Schorlas BD", logo: "", hideName: false, whiten: false },
+      { name: "Nokshibrand", logo: "", hideName: false, whiten: false },
+      { name: "eExpertize Digital Agency", logo: "", hideName: false, whiten: false },
+      { name: "Multimedia Gen", logo: "", hideName: false, whiten: false },
+      { name: "Bramhanbaria Digital press & metallic point", logo: "", hideName: false, whiten: false },
+      { name: "Chanamukhi", logo: "", hideName: false, whiten: false },
+      { name: "Ldiqo", logo: "", hideName: false, whiten: false },
+      { name: "Ashra", logo: "", hideName: false, whiten: false },
+      { name: "GUK EYE HOSPITAL", logo: "", hideName: false, whiten: false },
+      { name: "ADXCEL", logo: "", hideName: false, whiten: false },
+      { name: "RABA", logo: "", hideName: false, whiten: false },
+      { name: "BTMXHOST", logo: "", hideName: false, whiten: false },
+      { name: "Smart Parcel Tracker", logo: "", hideName: false, whiten: false }
     ]
   },
 
@@ -956,6 +1004,11 @@ window.SITE = {
 
         <button class="scroll" type="button" id="scrollcue"><span data-t="hero.scroll"></span><i></i></button>
       </div>
+    </section>
+
+    <section class="clients" aria-labelledby="cl-h">
+      <div class="wrap"><div class="cl-head"><span class="mono" data-t="clients.label"></span><h2 id="cl-h" data-h="clients.heading"></h2></div></div>
+      <div class="cl-rows" id="cl-rows" aria-label="Clients"></div>
     </section>
 
     <section class="sec" id="featured" aria-labelledby="feat-h">
@@ -1295,6 +1348,24 @@ window.SITE = {
     S.tools.items.forEach(function (n) { t.appendChild(el('span', null, n)); });
     S.tools.items.forEach(function (n) { var s = el('span', null, n); s.setAttribute('aria-hidden', 'true'); t.appendChild(s); });
   }
+  function renderClients() {
+    var box = $('#cl-rows'); if (!box) return; box.textContent = '';
+    var items = ((S.clients && S.clients.items) || []).map(function (c) { return typeof c === 'string' ? { name: c } : c; }).filter(function (c) { return c && (c.name || c.logo); });
+    if (!items.length) return;
+    var wrap = el('div', 'cl-row'), track = el('div', 'cl-track'); track.style.animationDuration = Math.max(30, items.length * 3.4) + 's';
+    [0, 1].forEach(function (copy) {
+      items.forEach(function (c) {
+        var it = el('span', 'cl-item'); if (copy) it.setAttribute('aria-hidden', 'true');
+        var name = String(c.name || '').trim();
+        if (c.logo && /^(\/_blob\/|https:\/\/|data:image\/(png|jpeg|webp|svg\+xml)[;,])/.test(c.logo)) {
+          var im = el('img', 'cl-logo' + (c.whiten ? ' w' : '')); im.src = c.logo; im.alt = copy ? '' : name; im.loading = 'lazy'; im.decoding = 'async'; it.appendChild(im);
+          if (name && !c.hideName) it.appendChild(el('b', null, name));
+        } else { it.appendChild(el('i', null, name.charAt(0).toUpperCase())); it.appendChild(el('b', null, name)); }
+        track.appendChild(it);
+      });
+    });
+    wrap.appendChild(track); box.appendChild(wrap);
+  }
   function renderTrust() {
     var t = $('#trust'); t.textContent = '';
     S.trust.items.forEach(function (it) { var d = el('div'); d.appendChild(el('b', null, it.value)); d.appendChild(el('span', null, it.label)); t.appendChild(d); });
@@ -1476,7 +1547,7 @@ window.SITE = {
   function refresh() {
     buildNav(); bind(document);
     if (activeCat && S.work.categories.indexOf(activeCat) < 0) activeCat = null;
-    renderServicesHome(); renderTools(); renderTrust(); renderFeatured(); renderFilters(); renderWork();
+    renderServicesHome(); renderTools(); renderClients(); renderTrust(); renderFeatured(); renderFilters(); renderWork();
     renderServicesPage(); renderAbout(); renderContact(); renderFooter(); applyReel();
     $$('[data-copy]').forEach(function (b) { if (!b.textContent) b.textContent = S.contact.labels.copy; });
     var h = location.hash.slice(1);
@@ -1783,6 +1854,7 @@ window.SITE = {
     ['studio', 'Free logo tool', 'Text for the free logo animation page and its call to action.'],
     ['work', 'Work page', 'Page text and the category list used for filtering.'],
     ['featured', 'Home: featured work', 'Heading above the featured projects (the first 6 projects show here).'],
+    ['clients', 'Clients', 'Moving client strip on the home page. Add a name, then upload the logo (PNG, SVG or WebP). Tick "Hide name" if the logo already contains the name, and "Whiten" for dark logos on the dark background.'],
     ['services', 'Services', 'Service cards on the home page and the Services page.'],
     ['servicesPage', 'Services page', 'Workflow steps and the quote call to action.'],
     ['tools', 'Tools', 'Names in the scrolling tools strip.'],
@@ -1797,7 +1869,7 @@ window.SITE = {
     ['navCta', 'Header button', 'The button at the right of the header.'],
     ['finalCta', 'Home: final CTA', 'The closing call to action on the home page.']
   ];
-  var MEDIA = { 'hero.reelSrc': 'video', 'hero.reelPoster': 'image' };
+  var MEDIA = { 'hero.reelSrc': 'video', 'hero.reelPoster': 'image', 'clients.items.logo': 'image' };
   var MOTIFS = ['ease', 'ui', 'film', 'edit', 'logo', 'ai'];
 
   var db = null, user = null, canEdit = false, assets = null, saved = {}, lastSig = '';

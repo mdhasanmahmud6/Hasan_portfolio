@@ -56,6 +56,11 @@
       </div>
     </section>
 
+    <section class="clients" aria-labelledby="cl-h">
+      <div class="wrap"><div class="cl-head"><span class="mono" data-t="clients.label"></span><h2 id="cl-h" data-h="clients.heading"></h2></div></div>
+      <div class="cl-rows" id="cl-rows" aria-label="Clients"></div>
+    </section>
+
     <section class="sec" id="featured" aria-labelledby="feat-h">
       <div class="wrap">
         <div class="sec-head"><h2 id="feat-h" data-h="featured.heading"></h2><p data-t="featured.description"></p></div>
@@ -393,6 +398,24 @@
     S.tools.items.forEach(function (n) { t.appendChild(el('span', null, n)); });
     S.tools.items.forEach(function (n) { var s = el('span', null, n); s.setAttribute('aria-hidden', 'true'); t.appendChild(s); });
   }
+  function renderClients() {
+    var box = $('#cl-rows'); if (!box) return; box.textContent = '';
+    var items = ((S.clients && S.clients.items) || []).map(function (c) { return typeof c === 'string' ? { name: c } : c; }).filter(function (c) { return c && (c.name || c.logo); });
+    if (!items.length) return;
+    var wrap = el('div', 'cl-row'), track = el('div', 'cl-track'); track.style.animationDuration = Math.max(30, items.length * 3.4) + 's';
+    [0, 1].forEach(function (copy) {
+      items.forEach(function (c) {
+        var it = el('span', 'cl-item'); if (copy) it.setAttribute('aria-hidden', 'true');
+        var name = String(c.name || '').trim();
+        if (c.logo && /^(\/_blob\/|https:\/\/|data:image\/(png|jpeg|webp|svg\+xml)[;,])/.test(c.logo)) {
+          var im = el('img', 'cl-logo' + (c.whiten ? ' w' : '')); im.src = c.logo; im.alt = copy ? '' : name; im.loading = 'lazy'; im.decoding = 'async'; it.appendChild(im);
+          if (name && !c.hideName) it.appendChild(el('b', null, name));
+        } else { it.appendChild(el('i', null, name.charAt(0).toUpperCase())); it.appendChild(el('b', null, name)); }
+        track.appendChild(it);
+      });
+    });
+    wrap.appendChild(track); box.appendChild(wrap);
+  }
   function renderTrust() {
     var t = $('#trust'); t.textContent = '';
     S.trust.items.forEach(function (it) { var d = el('div'); d.appendChild(el('b', null, it.value)); d.appendChild(el('span', null, it.label)); t.appendChild(d); });
@@ -574,7 +597,7 @@
   function refresh() {
     buildNav(); bind(document);
     if (activeCat && S.work.categories.indexOf(activeCat) < 0) activeCat = null;
-    renderServicesHome(); renderTools(); renderTrust(); renderFeatured(); renderFilters(); renderWork();
+    renderServicesHome(); renderTools(); renderClients(); renderTrust(); renderFeatured(); renderFilters(); renderWork();
     renderServicesPage(); renderAbout(); renderContact(); renderFooter(); applyReel();
     $$('[data-copy]').forEach(function (b) { if (!b.textContent) b.textContent = S.contact.labels.copy; });
     var h = location.hash.slice(1);

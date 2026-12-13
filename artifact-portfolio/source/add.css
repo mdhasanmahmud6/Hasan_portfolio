@@ -347,3 +347,24 @@ a.wcard { cursor: pointer; }
 .st-up[hidden] { display: none !important; }
 .st-up p { margin: 0; color: var(--text); font-size: .95rem; flex: 1 1 240px; }
 .st-actions .btn:disabled, .st-more .btn:disabled { opacity: .5; cursor: progress; }
+
+/* clients */
+.clients { padding: clamp(28px, 4vw, 48px) 0 clamp(36px, 5vw, 64px); overflow: hidden; }
+.cl-head { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; margin-bottom: clamp(20px, 3vw, 32px); }
+.cl-head h2 { font-size: clamp(1.25rem, 2.4vw, 1.75rem); max-width: 28ch; }
+.cl-rows { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter-r) 0 var(--gutter-l); -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.cl-row { overflow: hidden; }
+.cl-track { display: flex; align-items: center; width: max-content; gap: clamp(40px, 6vw, 72px); padding: 6px 0; animation: cl-l linear infinite; }
+.cl-rows:hover .cl-track { animation-play-state: paused; }
+.cl-item { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; color: var(--mute); opacity: .72; transition: opacity .25s, color .25s; }
+.cl-item:hover { opacity: 1; color: var(--text); }
+.cl-item b { font-weight: 600; font-size: 1.05rem; letter-spacing: -.01em; color: inherit; }
+.cl-item i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line-2); font: 400 .9rem/1 var(--f-display, inherit); font-style: normal; color: var(--accent); }
+.cl-logo { display: block; height: 30px; width: auto; max-width: 150px; object-fit: contain; }
+.cl-logo.w { filter: brightness(0) invert(1); }
+@keyframes cl-l { to { transform: translateX(calc(-50% - clamp(20px, 3vw, 36px))); } }
+@media (prefers-reduced-motion: reduce) {
+  .cl-track { flex-wrap: wrap; width: auto; justify-content: center; row-gap: 22px; }
+  .cl-track [aria-hidden] { display: none; }
+  .cl-rows { -webkit-mask-image: none; mask-image: none; }
+}
