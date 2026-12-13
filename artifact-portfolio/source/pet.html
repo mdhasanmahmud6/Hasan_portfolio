@@ -1,0 +1,279 @@
+<script>
+(function () {
+  'use strict';
+  var S = window.SITE; if (!S || !S.pet || S.pet.enabled === false) return;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NS = 'http://www.w3.org/2000/svg', N = 14;
+  var svg = document.createElementNS(NS, 'svg'); svg.id = 'petsvg'; svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+  svg.innerHTML =
+    '<ellipse id="pshadow" rx="20" ry="4" fill="#000"/>' +
+    '<path id="ptrail" fill="none" stroke="#A9ABB0" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle id="pdot1" fill="#6c6f75"/><circle id="pdot2" fill="#6c6f75"/>' +
+    '<g id="phead" pointer-events="all">' +
+      '<rect x="150" y="50" width="230" height="400" fill="#000" fill-opacity="0"/>' +
+      '<g id="parms" fill="none" stroke="#A9ABB0" stroke-width="15" stroke-linecap="round"><path id="parmA"/><path id="parmB"/></g>' +
+      '<circle id="phandA" r="19" fill="#C4C4C7"/><circle id="phandB" r="19" fill="#C4C4C7"/>' +
+      '<path d="M190 400 L190 150 Q190 105 230 95 Q205 130 245 150 Q330 150 330 250 L330 400" fill="none" stroke="#A9ABB0" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<g id="peye"><circle cx="262" cy="235" r="26" fill="#fff"/><g id="ppup"><circle cx="262" cy="235" r="13" fill="#15161A"/><circle cx="268" cy="228" r="5" fill="#fff"/></g></g>' +
+      '<path id="pmouth" d="M232 285 Q262 310 292 285" fill="none" stroke="#54575C" stroke-width="8" stroke-linecap="round"/>' +
+      '<circle cx="225" cy="272" r="14" fill="#6c6f75"/>' +
+    '</g>';
+  document.body.appendChild(svg);
+  var lt = document.createElement('div'); lt.id = 'petletter'; lt.setAttribute('aria-hidden', 'true'); lt.hidden = true; document.body.appendChild(lt);
+  function $(id) { return svg.querySelector('#' + id); }
+  var head = $('phead'), trail = $('ptrail'), shadow = $('pshadow'), d1 = $('pdot1'), d2 = $('pdot2'), eye = $('peye'), pup = $('ppup'), mouth = $('pmouth'), armA = $('parmA'), armB = $('parmB'), handA = $('phandA'), handB = $('phandB');
+
+  var vw, vh, s, minTop, L;
+  function metrics() {
+    vw = innerWidth; vh = innerHeight; s = vw < 620 ? .19 : .26; L = 32 * s;
+    var n = document.querySelector('.nav'); minTop = (n ? n.getBoundingClientRect().bottom : 70) + 369 * s + 8;
+  }
+  metrics(); addEventListener('resize', metrics);
+
+  var now = performance.now();
+  var st = { carry: null, bend: null, hw: 0, awayT0: 0, x: vw + 90, y: vh - 28, gy: vh - 28, f: 1, sy: 1, ang: 0, vx: 0, mode: 'away', until: now + 1400, tgt: null, land: -9e3, boost: 0, jump: null, look: null };
+  var pts = [], i0;
+  for (i0 = 0; i0 < N; i0++) pts.push({ x: st.x + i0 * L, y: st.y - 32 * s });
+  var mx = -1, my = -1, mt = -9e3, lastScroll = 0, nextBlink = now + 2500, blinkAt = -9e3, nextIdle = now + 4000, idleSince = now, lastHop = 0, nextSteal = now + 9000, bends = [];
+  addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { mx = e.clientX; my = e.clientY; mt = performance.now(); } }, { passive: true });
+  addEventListener('scroll', function () { lastScroll = performance.now(); idleSince = lastScroll; }, { passive: true });
+
+  /* ---------- targets ---------- */
+  var SEL = '.view:not([hidden]) :is(h1 em,h2 em,h1,h2,.reel,.wcard,.dcard,.btn-solid,.quote,.pv-media,.tl-item,.band,.svc,.facts,.cinfo,.step)';
+  function topY(el) {
+    var r = el.getBoundingClientRect();
+    if (el.tagName === 'EM') { var h = el.closest('h1,h2'); if (h) return h.getBoundingClientRect().top; }
+    return r.top;
+  }
+  function anchor(t) {
+    var r = t.el.getBoundingClientRect(), ty = topY(t.el);
+    var x = r.left + r.width * t.rel, y = ty + (t.reel ? 1 : Math.min(r.height * .1, 5));
+    return { x: Math.max(44, Math.min(vw - 44, x)), y: y };
+  }
+  function valid(t) {
+    if (!t || !t.el.isConnected || t.el.offsetParent === null) return false;
+    var r = t.el.getBoundingClientRect(), ty = topY(t.el); return r.width > 10 && ty >= minTop - 12 && ty <= vh - 50;
+  }
+  function pick(excl) {
+    var best = null, bs = 1e9;
+    Array.prototype.forEach.call(document.querySelectorAll(SEL), function (el) {
+      if (excl && excl.el === el) return;
+      var r = el.getBoundingClientRect(); var ty = topY(el); if (r.width < 24 || r.height < 8 || ty < minTop || ty > vh - 60 || el.offsetParent === null) return;
+      var em = el.tagName === 'EM', reel = el.classList.contains('reel');
+      var sc = Math.abs(ty - vh * .45) - (em ? 90 : 0) - (reel ? 60 : 0) + Math.random() * 60;
+      if (sc < bs) { bs = sc; best = { el: el, reel: reel, rel: reel ? .82 : (em ? .5 : .25 + Math.random() * .5) }; }
+    });
+    return best;
+  }
+
+  /* ---------- word bend + letter theft ---------- */
+  var D0 = function () { return 7 * (s / .26); };
+  function bendEl(tg) { if (!tg || !tg.el) return null; if (tg.el.tagName === 'EM') return tg.el.closest('h1,h2'); return /^H[12]$/.test(tg.el.tagName) ? tg.el : null; }
+  function split(el) {
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], n; while ((n = w.nextNode())) nodes.push(n);
+    el.setAttribute('aria-label', el.textContent);
+    nodes.forEach(function (tn) {
+      var frag = document.createDocumentFragment();
+      tn.nodeValue.split(/(\s+)/).forEach(function (p) {
+        if (!p) return;
+        if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
+        var wd = document.createElement('span'); wd.className = 'w'; wd.setAttribute('aria-hidden', 'true');
+        Array.prototype.forEach.call(p, function (c) { var sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = c; wd.appendChild(sp); });
+        frag.appendChild(wd);
+      });
+      tn.parentNode.replaceChild(frag, tn);
+    });
+  }
+  function measure(b) {
+    var er = b.el.getBoundingClientRect();
+    b.letters = Array.prototype.map.call(b.el.querySelectorAll('.ch'), function (sp) { var r = sp.getBoundingClientRect(); return { sp: sp, rx: r.left + r.width / 2 - er.left }; });
+  }
+  function getBend(el) {
+    for (var i = 0; i < bends.length; i++) if (bends[i].el === el && el.querySelector('.ch')) return bends[i];
+    var b = { el: el, orig: el.innerHTML, text: el.textContent, depth: 0, vel: 0, tgt: 0, letters: [] };
+    split(el); measure(b); bends.push(b); return b;
+  }
+  function unsplit(b) { if (b.el.isConnected && b.el.querySelector('.ch') && b.el.textContent === b.text) { b.el.innerHTML = b.orig; b.el.removeAttribute('aria-label'); } }
+  addEventListener('resize', function () { bends.forEach(function (b) { b.letters.forEach(function (l) { l.sp.style.transform = ''; }); measure(b); }); });
+  function updateBends(dt) {
+    for (var i = bends.length - 1; i >= 0; i--) {
+      var b = bends[i], keep = st.carry && st.carry.b === b;
+      if (!b.el.isConnected || !b.letters.length || !b.letters[0].sp.isConnected) { bends.splice(i, 1); if (keep) abortCarry(); continue; }
+      b.tgt = (st.bend === b && (st.mode === 'perch' || st.mode === 'walk' || st.mode === 'grab')) ? D0() : 0;
+      b.vel += (-180 * (b.depth - b.tgt) - 9 * b.vel) * dt; b.depth += b.vel * dt;
+      var rest = Math.abs(b.depth) < .03 && Math.abs(b.vel) < .3 && b.tgt === 0;
+      if (rest && !keep) { b.letters.forEach(function (l) { l.sp.style.transform = ''; }); unsplit(b); bends.splice(i, 1); continue; }
+      var er = b.el.getBoundingClientRect(), sig = 62 * (s / .26);
+      b.letters.forEach(function (l) {
+        var dx = er.left + l.rx - st.x, g = Math.exp(-(dx / sig) * (dx / sig));
+        if (rest || g < .01) { if (l.sp.style.transform) l.sp.style.transform = ''; return; }
+        var dy = b.depth * g, ang = Math.atan(b.depth * g * (-2 * dx / (sig * sig))) * 57.3;
+        l.sp.style.transform = 'translateY(' + dy.toFixed(2) + 'px) rotate(' + ang.toFixed(2) + 'deg)';
+      });
+    }
+  }
+  function startSteal(t) {
+    var b = st.bend; if (!b || !b.letters.length) return;
+    var words = Array.prototype.slice.call(b.el.querySelectorAll('.w')), best = null, bd = 1e9, minTop2 = 1e9;
+    words.forEach(function (w) { minTop2 = Math.min(minTop2, w.getBoundingClientRect().top); });
+    words.forEach(function (w) { var r = w.getBoundingClientRect(); if (r.top > minTop2 + 8) return; var d = Math.abs(r.left + r.width / 2 - st.x); if (d < bd) { bd = d; best = w; } });
+    var sp = best && best.querySelector('.ch'); if (!sp) return;
+    var cs = getComputedStyle(sp), er = st.tgt.el.getBoundingClientRect(), r = sp.getBoundingClientRect();
+    lt.style.fontFamily = cs.fontFamily; lt.style.fontWeight = cs.fontWeight; lt.style.fontStyle = cs.fontStyle; lt.style.color = cs.color; lt.textContent = sp.textContent;
+    st.carry = { b: b, sp: sp, phase: 'walk', t0: t, fromX: st.x, fs: parseFloat(cs.fontSize) || 60, ret: { el: st.tgt.el, reel: false, rel: (r.left + r.width / 2 - er.left) / (er.width || 1) } };
+    st.f = r.left + r.width / 2 > st.x ? -1 : 1; st.mode = 'walk';
+  }
+  function finishCarry(kick) {
+    var c = st.carry; if (!c) return; if (c.sp) c.sp.style.opacity = ''; lt.hidden = true; st.carry = null;
+    if (kick && c.b) c.b.vel += 110 * (s / .26); nextSteal = performance.now() + 13000 + Math.random() * 6000;
+  }
+  function abortCarry() {
+    var wasWalk = st.mode === 'walk' || st.mode === 'grab'; finishCarry(false);
+    if (wasWalk) { st.mode = 'perch'; st.sy = 1; }
+  }
+
+  /* ---------- moves ---------- */
+  function ease(v) { return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; }
+  function hopTo(t) {
+    var t0 = performance.now(); lastHop = t0; idleSince = t0;
+    var a = t ? anchor(t) : { x: vw - 60, y: vh - 28 };
+    var d = Math.hypot(a.x - st.x, a.y - st.y);
+    st.bend = null; st.mode = 'hop'; st.tgt = t; st.h0 = { x: st.x, y: st.y }; st.t0 = t0; st.cx = a;
+    st.dur = reduce ? 1 : Math.max(650, Math.min(1300, d * 1.1)); st.arc = reduce ? 0 : Math.min(150, 50 + d * .18) * (s / .26);
+    if (Math.abs(a.x - st.x) > 12) st.f = a.x > st.x ? -1 : 1;
+  }
+  function dash() {
+    if (st.mode === 'dash' || st.mode === 'away') return;
+    if (st.carry && (st.carry.phase === 'walk' || st.carry.phase === 'grab')) abortCarry();
+    runAway();
+  }
+  function runAway() {
+    st.bend = null; var t0 = performance.now(), mg = st.carry ? 140 : 50, toX = st.x < vw / 2 ? vw - mg : mg, toY = vh - 28;
+    st.mode = 'dash'; st.t0 = t0; st.h0 = { x: st.x, y: st.y }; st.to = { x: toX, y: toY }; st.tgt = null;
+    st.dur = reduce ? 1 : 620 + Math.abs(toX - st.x) * .35; st.f = toX > st.x ? -1 : 1;
+  }
+  head.addEventListener('click', dash);
+  head.addEventListener('pointerenter', function () { st.boost = performance.now() + 900; });
+  function route() { abortCarry(); setTimeout(function () { if (st.mode !== 'dash') hopTo(pick(null)); }, 450); }
+  addEventListener('hashchange', route);
+
+  /* ---------- frame ---------- */
+  var prev = performance.now();
+  function frame(t) {
+    var dt = Math.min(.05, (t - prev) / 1000); prev = t; if (dt <= 0) { requestAnimationFrame(frame); return; }
+    if (location.hash === '#admin' || location.hash === '#studio') { svg.style.display = 'none'; requestAnimationFrame(frame); return; } svg.style.display = '';
+    var px = st.x, ytop = 0, sway = reduce ? 0 : Math.sin(t / 600) * 2;
+    if (st.mode === 'perch') {
+      if (!valid(st.tgt) && t - lastHop > 500) { if (st.carry) abortCarry(); hopTo(pick(st.tgt)); }
+      else if (st.tgt) {
+        if (!st.bend && !reduce) { var be = bendEl(st.tgt); if (be) st.bend = getBend(be); }
+        var a = anchor(st.tgt), k = 1 - Math.exp(-dt * 14); st.x += (a.x - st.x) * k; st.y += (a.y + (st.bend ? st.bend.depth : 0) - st.y) * k; st.gy = st.y;
+        if (st.carry && st.carry.phase === 'give') { var gu = (t - st.carry.t0) / 520; if (gu >= 1) finishCarry(true); }
+        else if (!reduce && !st.carry && st.bend && t > nextSteal && t - st.land > 2200) startSteal(t);
+        if (!reduce && !st.carry && t > nextIdle) {
+          var r = Math.random(); nextIdle = t + 3000 + Math.random() * 3500;
+          if (r < .38) st.boost = t + 1500; else if (r < .7) st.jump = { t0: t, dur: 480, h: 28 * s / .26 };
+          else st.look = { until: t + 1400, x: Math.random() < .5 ? -1 : 1, y: (Math.random() - .5) };
+        }
+        if (!reduce && !st.carry && t - idleSince > 12000 && t - lastScroll > 3000) { var nx = pick(st.tgt); if (nx) hopTo(nx); else idleSince = t; }
+      } else if (t - lastHop > 900) { lastHop = t; var pk = pick(null); if (pk) hopTo(pk); }
+    } else if (st.mode === 'hop') {
+      var u = Math.min(1, (t - st.t0) / st.dur), a2 = st.tgt ? anchor(st.tgt) : st.cx;
+      if (u < .12 && !reduce) { st.sy = 1 - .22 * (u / .12); }
+      else {
+        var v = reduce ? 1 : (u - .12) / .88, e = ease(Math.min(1, v));
+        st.x = st.h0.x + (a2.x - st.h0.x) * e; st.gy = st.h0.y + (a2.y - st.h0.y) * e; st.y = st.gy - st.arc * Math.sin(Math.PI * Math.min(1, v));
+        st.sy = 1 + .12 * Math.sin(Math.PI * Math.min(1, v));
+      }
+      if (u >= 1) { st.mode = 'perch'; st.land = t; nextSteal = Math.max(nextSteal, t + 5500 + Math.random() * 4500); if (st.carry && st.carry.phase === 'hold' && st.tgt === st.carry.ret) { st.carry.phase = 'give'; st.carry.t0 = t; } st.y = a2.y; st.gy = a2.y; st.sy = 1; st.x = a2.x; nextIdle = t + 2500; idleSince = t; }
+    } else if (st.mode === 'dash') {
+      var u3 = Math.min(1, (t - st.t0) / st.dur), e3 = u3 < .5 ? 2 * u3 * u3 : 1 - Math.pow(-2 * u3 + 2, 2) / 2;
+      st.x = st.h0.x + (st.to.x - st.h0.x) * e3; st.gy = st.h0.y + (st.to.y - st.h0.y) * e3;
+      st.y = st.gy - (reduce ? 0 : Math.abs(Math.sin(u3 * Math.PI * 4)) * 22 * s / .26 * Math.sin(Math.PI * u3 + .2));
+      st.sy = 1 + (reduce ? 0 : .08 * Math.sin(u3 * Math.PI * 8));
+      if (u3 >= 1) { st.mode = 'away'; st.awayT0 = t; st.until = t + (reduce ? 300 : (st.carry ? 2600 : 1100)); st.y = st.to.y; st.gy = st.y; st.sy = 1; }
+    } else if (st.mode === 'walk' || st.mode === 'grab') {
+      var c = st.carry;
+      if (!c || !valid(st.tgt) || !c.sp.isConnected) abortCarry();
+      else {
+        var a3 = anchor(st.tgt), dep = st.bend ? st.bend.depth : 0, sr = c.sp.getBoundingClientRect(), lx = Math.max(44, Math.min(vw - 44, sr.left + sr.width / 2));
+        var u4 = Math.min(1, (t - c.t0) / (st.mode === 'walk' ? 520 : 450));
+        if (st.mode === 'walk') {
+          var e4 = ease(u4); st.x = c.fromX + (lx - c.fromX) * e4; st.y = a3.y + dep - (reduce ? 0 : Math.abs(Math.sin(u4 * Math.PI * 3)) * 10 * (s / .26)); st.gy = a3.y + dep; st.sy = 1 + .06 * Math.sin(u4 * Math.PI * 6);
+          if (u4 >= 1) { st.mode = 'grab'; c.t0 = t; c.phase = 'grab'; st.sy = 1; c.sp.style.opacity = '0'; lt.hidden = false; }
+        } else {
+          st.x += (lx - st.x) * (1 - Math.exp(-dt * 14)); st.y = a3.y + dep; st.gy = st.y;
+          if (u4 >= 1) { c.phase = 'hold'; runAway(); }
+        }
+      }
+    } else if (st.mode === 'away') {
+      if (st.x > vw + 20) { st.x += (vw - 60 - st.x) * (1 - Math.exp(-dt * 2.2)); }
+      if (t > st.until) { if (st.carry) { if (valid(st.carry.ret)) hopTo(st.carry.ret); else { abortCarry(); hopTo(pick(null)); } } else hopTo(pick(null)); }
+    }
+    updateBends(dt);
+    var landK = Math.exp(-(t - st.land) / 90); if (st.mode === 'perch' && t - st.land < 400) st.sy = 1 - .2 * landK;
+    var yoff = 0; if (st.jump) { var ju = (t - st.jump.t0) / st.jump.dur; if (ju >= 1) st.jump = null; else yoff = -Math.sin(Math.PI * ju) * st.jump.h; }
+    var vx = (st.x - px) / dt; st.vx += (vx - st.vx) * (1 - Math.exp(-dt * 8));
+    st.ang = sway * (st.mode === 'perch' ? 1 : .3) + Math.max(-16, Math.min(16, st.vx * .012));
+    var y = st.y + yoff;
+    head.setAttribute('transform', 'translate(' + st.x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + st.ang.toFixed(2) + ') scale(' + (st.f * s).toFixed(3) + ',' + (s * st.sy).toFixed(3) + ') translate(-260,-432)');
+
+    /* eyes */
+    var gx, gy;
+    if (st.look && t < st.look.until) { gx = st.look.x; gy = st.look.y; }
+    else if (t - mt < 3000) { var ddx = mx - st.x, ddy = my - (y - 150 * s), dd = Math.hypot(ddx, ddy) || 1, m = Math.min(1, dd / 160); gx = ddx / dd * m; gy = ddy / dd * m; }
+    else { gx = st.mode === 'perch' ? 0 : -st.f * .8; gy = 0; }
+    pup.setAttribute('transform', 'translate(' + (gx * st.f * 10).toFixed(1) + ',' + (gy * 10).toFixed(1) + ')');
+    if (t > nextBlink) { blinkAt = t; nextBlink = t + 2400 + Math.random() * 3400; }
+    var bk = t - blinkAt < 150 ? Math.max(.08, Math.abs((t - blinkAt) / 75 - 1)) : 1;
+    eye.setAttribute('transform', 'translate(262 235) scale(1 ' + bk.toFixed(2) + ') translate(-262 -235)');
+    mouth.setAttribute('d', st.mode === 'dash' || st.mode === 'hop' || st.carry ? 'M232 288 Q262 322 292 288' : 'M232 285 Q262 310 292 285');
+
+    /* body chain */
+    var rad = st.ang * Math.PI / 180, co = Math.cos(rad), si = Math.sin(rad), ox = st.f * 40 * s, oy = -32 * s * st.sy;
+    var ax = st.x + ox * co - oy * si, ay = y + ox * si + oy * co;
+    /* arms + carried letter */
+    var m2s = function (mx2, my2) { var X = st.f * s * (mx2 - 260), Y = s * st.sy * (my2 - 432); return { x: st.x + X * co - Y * si, y: y + X * si + Y * co }; };
+    var dv = function (phi) { return [-Math.cos(phi * Math.PI / 180), Math.sin(phi * Math.PI / 180)]; };
+    var phiA, phiB;
+    if (reduce) { phiA = 50; phiB = 65; }
+    else if (st.mode === 'hop') { phiA = -50 + Math.sin(t / 90) * 10; phiB = -40 - Math.sin(t / 90) * 10; }
+    else if (st.mode === 'dash' || st.mode === 'walk') { var pm = Math.sin(t / 85) * 42; phiA = 25 + pm; phiB = 25 - pm; }
+    else if (t < st.boost) { phiA = -35 + Math.sin(t / 85) * 28; phiB = 60; }
+    else { phiA = 55 + Math.sin(t / 700) * 6; phiB = 68 + Math.sin(t / 820 + 1) * 6; }
+    var dA = dv(phiA), dB = dv(phiB), cc = st.carry, holding = cc && (cc.phase === 'grab' || cc.phase === 'hold' || cc.phase === 'give');
+    st.hw += ((holding ? 1 : 0) - st.hw) * (1 - Math.exp(-dt * 12));
+    var hax = 160 + dA[0] * 78 + (96 - (160 + dA[0] * 78)) * st.hw, hay = 282 + dA[1] * 78 + (298 - (282 + dA[1] * 78)) * st.hw;
+    var hbx = 160 + dB[0] * 78 + (96 - (160 + dB[0] * 78)) * st.hw, hby = 350 + dB[1] * 78 + (342 - (350 + dB[1] * 78)) * st.hw;
+    armA.setAttribute('d', 'M160 282L' + hax.toFixed(1) + ' ' + hay.toFixed(1)); armB.setAttribute('d', 'M160 350L' + hbx.toFixed(1) + ' ' + hby.toFixed(1));
+    handA.setAttribute('cx', hax.toFixed(1)); handA.setAttribute('cy', hay.toFixed(1)); handB.setAttribute('cx', hbx.toFixed(1)); handB.setAttribute('cy', hby.toFixed(1));
+    if (holding) {
+      var hold = m2s(60, 320), cfs = 150 * s, slot = cc.sp.getBoundingClientRect(), sx = slot.left + slot.width / 2, sy = slot.top + slot.height / 2, lx2, ly2, lfs, lrot = st.ang;
+      if (cc.phase === 'grab') { var gu = ease(Math.min(1, (t - cc.t0) / 450)); lx2 = sx + (hold.x - sx) * gu; ly2 = sy + (hold.y - sy) * gu; lfs = cc.fs + (cfs - cc.fs) * gu; lrot = st.ang * gu; }
+      else if (cc.phase === 'hold') {
+        lx2 = hold.x; ly2 = hold.y; lfs = cfs; lrot = st.ang + Math.sin(t / 200) * 4;
+        if (st.mode === 'away') { var tt = (t - st.awayT0) / 420; ly2 -= Math.abs(Math.sin(tt * Math.PI)) * 38 * (s / .26); lrot += (tt * 180) % 360 * (Math.floor(tt) % 2 ? 1 : 0); }
+      } else { var gv = ease(Math.min(1, (t - cc.t0) / 520)); lx2 = hold.x + (sx - hold.x) * gv; ly2 = hold.y + (sy - hold.y) * gv - Math.sin(Math.PI * gv) * 44 * (s / .26); lfs = cfs + (cc.fs - cfs) * gv; lrot = st.ang * (1 - gv); }
+      lt.style.fontSize = lfs.toFixed(1) + 'px'; lt.style.transform = 'translate(' + lx2.toFixed(1) + 'px,' + ly2.toFixed(1) + 'px) translate(-50%,-50%) rotate(' + lrot.toFixed(1) + 'deg)';
+    }
+    var boost = t < st.boost ? 2.2 : 1, A = 70 * s * boost, pull = (st.mode === 'perch' ? 1 : .25) * (1 - Math.exp(-dt * 5));
+    pts[0].x = ax; pts[0].y = ay;
+    for (var i = 1; i < N; i++) {
+      var q = pts[i], pr = pts[i - 1];
+      var wv = reduce ? 0 : -A * (.5 + .5 * Math.sin(i * .8 - t / 420)) * Math.min(1, i / 2.5);
+      q.x += (ax + st.f * i * L - q.x) * pull; q.y += (ay + wv - q.y) * pull;
+      var dx = q.x - pr.x, dy = q.y - pr.y, d = Math.hypot(dx, dy) || 1; q.x = pr.x + dx / d * L; q.y = pr.y + dy / d * L;
+    }
+    var p = 'M' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+    for (i = 1; i < N - 1; i++) p += 'Q' + pts[i].x.toFixed(1) + ' ' + pts[i].y.toFixed(1) + ' ' + ((pts[i].x + pts[i + 1].x) / 2).toFixed(1) + ' ' + ((pts[i].y + pts[i + 1].y) / 2).toFixed(1);
+    p += 'L' + pts[N - 1].x.toFixed(1) + ' ' + pts[N - 1].y.toFixed(1);
+    trail.setAttribute('d', p); trail.setAttribute('stroke-width', (64 * s * .98).toFixed(1));
+    d1.setAttribute('cx', pts[4].x.toFixed(1)); d1.setAttribute('cy', (pts[4].y + 12 * s).toFixed(1)); d1.setAttribute('r', (16 * s).toFixed(1));
+    d2.setAttribute('cx', pts[9].x.toFixed(1)); d2.setAttribute('cy', (pts[9].y + 12 * s).toFixed(1)); d2.setAttribute('r', (16 * s).toFixed(1));
+    var lift = Math.max(0, Math.min(1, (st.gy - y) / 150));
+    shadow.setAttribute('cx', st.x.toFixed(1)); shadow.setAttribute('cy', (st.gy + 2).toFixed(1)); shadow.setAttribute('rx', (80 * s * (1 - .5 * lift)).toFixed(1)); shadow.setAttribute('ry', (14 * s).toFixed(1)); shadow.setAttribute('opacity', (.3 * (1 - lift)).toFixed(2));
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
