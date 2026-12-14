@@ -368,3 +368,13 @@ a.wcard { cursor: pointer; }
   .cl-track [aria-hidden] { display: none; }
   .cl-rows { -webkit-mask-image: none; mask-image: none; }
 }
+
+/* smart match */
+.st-smart textarea { width: 100%; padding: 11px 13px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--ink); color: var(--text); font: inherit; font-size: .95rem; resize: vertical; min-height: 78px; }
+.st-smart textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(181,179,179,.16); }
+.st-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.st-chip { padding: 7px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--mute); font: inherit; font-size: .82rem; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+.st-chip:hover, .st-chip:focus-visible { color: var(--text); border-color: var(--accent); background: rgba(181,179,179,.08); }
+.st-smart-out { display: grid; gap: 10px; }
+.st-smart-card { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--ink); }
+.st-smart-card h3 { font-size: 1.05rem; }

@@ -31,6 +31,11 @@
     ['letters', 'Letter by Letter', 'Each letter pops in one by one', 'creative'],
     ['hologram', 'Hologram Scan', 'Sci-fi scanlines and flicker', 'creative'],
     ['ink', 'Fluid Ink', 'Ink spreads to reveal your logo', 'creative'],
+    ['sigpen', 'Ink Pen Signature', 'A pen signs your logo, then a swash underlines it', 'signature'],
+    ['sigbrush', 'Brush Calligraphy', 'A wet brush paints your logo, bold tapered swash', 'signature'],
+    ['sigflour', 'Looping Flourish', 'Your logo is signed, then a looping flourish', 'signature'],
+    ['siggold', 'Gold Signature', 'Gold ink writes on, sparkles at the nib', 'signature'],
+    ['sigpencil', 'Pencil Scribble', 'Rough pencil hatching sketches in your logo', 'signature'],
     ['draw', 'Draw-on', 'Outline draws itself, then fills', 'path'],
     ['neon', 'Neon Tube', 'A glowing tube lights up and flickers', 'path'],
     ['comet', 'Comet Trace', 'Glowing comets race along every line', 'path'],
@@ -88,7 +93,7 @@
 
   /* panel 2: styles */
   var tbtns = {}, grpTitles = {};
-  ['classic', '3d', 'creative', 'path'].forEach(function (g) {
+  ['classic', '3d', 'creative', 'signature', 'path'].forEach(function (g) {
     var h = el('h3', 'st-grp'); h.setAttribute('data-s', 'groups.' + g); grpTitles[g] = h; p2.p.appendChild(h);
     if (g === 'path') { var ph = el('p', 'ad-hint'); ph.setAttribute('data-s', 'pathHint'); p2.p.appendChild(ph); }
     var tg = el('div', 'st-tpls');
@@ -111,7 +116,8 @@
     function u() { v.textContent = fmt(Number(i.value)); } u(); i.oninput = function () { u(); on(Number(i.value)); };
     var r = el('div', 'st-range'); r.appendChild(i); r.appendChild(v); f.appendChild(l); f.appendChild(r); return f;
   }
-  p3.p.appendChild(range('Duration', 1, 6, .5, st.dur, function (v) { return v + 's'; }, function (v) { st.dur = v; st.t0 = performance.now(); st.parts = null; }));
+  var durF = range('Duration', 1, 6, .5, st.dur, function (v) { return v + 's'; }, function (v) { st.dur = v; st.t0 = performance.now(); st.parts = null; }), durIn = durF.querySelector('input');
+  p3.p.appendChild(durF);
   p3.p.appendChild(range('Logo size', 20, 80, 2, 42, function (v) { return v + '%'; }, function (v) { st.size = v / 100; st.parts = null; }));
   var bgF = el('div', 'field'); bgF.appendChild(el('label', null, 'Background'));
   var sw = el('div', 'st-sw'), swBtns = [];
@@ -141,7 +147,82 @@
   brRow.appendChild(brPick); brRow.appendChild(el('span', 'ad-hint', 'Picked from your logo. Change it if you like.')); brF.appendChild(brRow);
   var tgF = el('div', 'field'); tgF.appendChild(el('label', null, 'Extras')); var tgRow = el('div', 'st-sw'); tgRow.appendChild(bGlow); tgRow.appendChild(bSnd); tgF.appendChild(tgRow);
   p3.p.appendChild(brF); p3.p.appendChild(tgF);
-  [p1.p, p2.p, p3.p].forEach(function (p) { left.appendChild(p); });
+
+  /* ---------- smart match (rule based, runs offline) ---------- */
+  var p0 = panel('AI', 'Smart match: describe your brand'); p0.p.className += ' st-smart';
+  var sIntro = el('p', 'ad-hint', 'Tell me what the brand does and how it should feel. I will pick the animation style, speed, background and sound for you. Works in English, Bangla or Banglish.');
+  var sBox = el('textarea'); sBox.rows = 3; sBox.placeholder = 'Example: luxury jewelry brand, elegant and classy, gold feel'; sBox.setAttribute('aria-label', 'Describe your brand');
+  var sChips = el('div', 'st-chips'), sBtn = el('button', 'btn btn-solid ad-add', 'Match animation'), sOut = el('div', 'st-smart-out'); sBtn.type = 'button'; sOut.setAttribute('aria-live', 'polite');
+  ['Luxury', 'Tech / SaaS', 'Kids / Fun', 'Gaming', 'Food / Cafe', 'Hospital / Health', 'Finance / Corporate', 'Creative / Personal', 'Eco / Nature', 'Education', 'Real estate', 'Media / Events', 'Shop / Delivery'].forEach(function (c) {
+    var b = el('button', 'st-chip', c); b.type = 'button'; b.onclick = function () { sBox.value = (sBox.value.trim() ? sBox.value.trim().replace(/[,.\s]+$/, '') + ', ' : '') + c.toLowerCase(); sBox.focus(); }; sChips.appendChild(b);
+  });
+  var CATS = [
+    { n: 'Luxury and fashion', k: ['luxury', 'luxurious', 'jewel', 'jewelry', 'jewellery', 'gold', 'golden', 'premium', 'elegant', 'fashion', 'boutique', 'perfume', 'attar', 'watch', 'royal', 'wedding', 'bridal', 'saree', 'silk', 'diamond', 'classy', 'sonar', 'dami', 'borka', 'panjabi', 'jewelers'], t: ['siggold', 'foil', 'sigflour', 'reflect'], d: 3.8, dark: 1, col: '#E8BE55', w: 'slow, elegant reveal with gold shine' },
+    { n: 'Tech and software', k: ['tech', 'technology', 'saas', 'software', 'ai', 'app', 'startup', 'digital', 'cyber', 'cloud', 'data', 'code', 'coding', 'it', 'hosting', 'host', 'web', 'website', 'robot', 'automation', 'agency', 'developer', 'fintech', 'blockchain', 'crypto', 'smart', 'iot'], t: ['hologram', 'glitch', 'x3d', 'sweep'], d: 2.8, dark: 1, w: 'modern, high-tech scan and glitch feel' },
+    { n: 'Kids and fun', k: ['kids', 'kid', 'toy', 'toys', 'fun', 'play', 'playful', 'cartoon', 'baby', 'candy', 'children', 'child', 'cute', 'colorful', 'colourful', 'shishu', 'khelna', 'nursery', 'kindergarten'], t: ['bounce', 'letters', 'liquid', 'ink'], d: 2.4, w: 'bouncy, playful pop-in' },
+    { n: 'Gaming and sports', k: ['game', 'gaming', 'gamer', 'esports', 'battle', 'hero', 'action', 'sport', 'sports', 'fitness', 'gym', 'football', 'cricket', 'racing', 'team', 'clan', 'warrior', 'khela'], t: ['glitch', 'shatter', 'dolly', 'sweep'], d: 2.4, dark: 1, w: 'fast, powerful hit' },
+    { n: 'Food and cafe', k: ['food', 'restaurant', 'cafe', 'coffee', 'tea', 'bakery', 'chocolate', 'juice', 'kitchen', 'biryani', 'burger', 'pizza', 'catering', 'khabar', 'sweet', 'mishti', 'ice', 'cream', 'dessert', 'chef', 'fast', 'snacks'], t: ['liquid', 'ink', 'bounce', 'letters'], d: 3, w: 'warm, flowing reveal' },
+    { n: 'Health and care', k: ['hospital', 'clinic', 'doctor', 'medical', 'health', 'healthcare', 'care', 'pharma', 'pharmacy', 'dental', 'dentist', 'eye', 'medicine', 'diagnostic', 'wellness', 'hospital', 'cure', 'nursing', 'chikitsa', 'haspatal'], t: ['fade', 'wipe', 'draw', 'sigpen'], d: 3.2, light: 1, w: 'clean, calm and trustworthy' },
+    { n: 'Finance and corporate', k: ['bank', 'finance', 'financial', 'insurance', 'consulting', 'consultancy', 'law', 'lawyer', 'legal', 'corporate', 'business', 'trust', 'invest', 'investment', 'accounting', 'trading', 'company', 'enterprise', 'professional', 'ngo', 'foundation', 'government'], t: ['dolly', 'reflect', 'wipe', 'sigpen'], d: 3.2, w: 'steady, confident and professional' },
+    { n: 'Creative and personal', k: ['artist', 'designer', 'design', 'photographer', 'photography', 'studio', 'personal', 'signature', 'handwritten', 'handmade', 'creator', 'blogger', 'author', 'writer', 'portfolio', 'freelancer', 'youtuber', 'vlog', 'calligraphy', 'craft', 'art'], t: ['sigpen', 'sigbrush', 'sigpencil', 'hand'], d: 3.6, w: 'hand-made, personal signing feel' },
+    { n: 'Eco and nature', k: ['eco', 'green', 'nature', 'organic', 'farm', 'agro', 'agriculture', 'herbal', 'plant', 'environment', 'garden', 'forest', 'natural', 'ayurvedic', 'krishi', 'gach'], t: ['ink', 'liquid', 'fade', 'draw'], d: 3.4, light: 1, w: 'soft, growing, natural motion' },
+    { n: 'Education', k: ['education', 'school', 'coaching', 'academy', 'learn', 'learning', 'course', 'institute', 'university', 'college', 'training', 'tutor', 'madrasa', 'shikkha', 'bidyalay', 'olympiad'], t: ['letters', 'sigpen', 'wipe', 'fade'], d: 3, light: 1, w: 'friendly and clear' },
+    { n: 'Real estate and construction', k: ['real', 'estate', 'property', 'construction', 'building', 'interior', 'architect', 'architecture', 'home', 'homes', 'tower', 'builders', 'developers', 'land', 'apartment', 'bari', 'flat'], t: ['dolly', 'reflect', 'sweep', 'wipe'], d: 3.4, w: 'solid, premium and architectural' },
+    { n: 'Media and events', k: ['news', 'media', 'press', 'tv', 'event', 'events', 'music', 'concert', 'film', 'cinema', 'production', 'movie', 'radio', 'magazine', 'festival', 'podcast', 'entertainment', 'dj'], t: ['shatter', 'dolly', 'sweep', 'glitch'], d: 2.8, dark: 1, w: 'cinematic and energetic' },
+    { n: 'Shop and delivery', k: ['courier', 'delivery', 'logistics', 'parcel', 'shop', 'ecommerce', 'e-commerce', 'store', 'bazar', 'tracking', 'shipping', 'cargo', 'online', 'mart', 'market', 'transport', 'travel', 'tour', 'tours', 'airline'], t: ['sweep', 'comet', 'bounce', 'wipe'], d: 2.6, w: 'quick, moving and friendly' }
+  ];
+  var MOODS = [
+    { n: 'elegant', k: ['elegant', 'classy', 'classic', 'graceful', 'sophisticated', 'refined', 'luxurious'], t: ['siggold', 'sigflour', 'foil'], d: 1, w: 'elegant' },
+    { n: 'bold', k: ['bold', 'strong', 'powerful', 'impact', 'impactful', 'heavy', 'tough', 'boro'], t: ['shatter', 'dolly', 'glitch'], d: -.4, w: 'bold and strong' },
+    { n: 'playful', k: ['playful', 'fun', 'funny', 'cheerful', 'happy', 'friendly', 'cute', 'joyful'], t: ['bounce', 'letters', 'liquid'], d: -.4, w: 'playful' },
+    { n: 'clean', k: ['clean', 'minimal', 'minimalist', 'simple', 'modern', 'sleek', 'neat'], t: ['wipe', 'fade', 'sweep'], d: 0, light: 1, w: 'clean and minimal' },
+    { n: 'futuristic', k: ['futuristic', 'futurist', 'neon', 'cyber', 'sci-fi', 'scifi', 'hightech', 'high-tech', 'digital'], t: ['hologram', 'neon', 'glitch'], d: -.2, dark: 1, w: 'futuristic' },
+    { n: 'personal', k: ['handwritten', 'handwriting', 'signature', 'personal', 'handmade', 'artistic', 'sketch', 'pencil', 'brush', 'calligraphy'], t: ['sigpen', 'sigbrush', 'sigpencil', 'sigflour'], d: .4, w: 'handwritten and personal' },
+    { n: 'energetic', k: ['energetic', 'fast', 'quick', 'dynamic', 'speed', 'sporty', 'exciting', 'short'], t: ['glitch', 'sweep', 'bounce'], d: -.8, w: 'fast and energetic' },
+    { n: 'calm', k: ['calm', 'slow', 'peaceful', 'soft', 'gentle', 'soothing', 'relaxing', 'trustworthy', 'warm'], t: ['fade', 'ink', 'liquid'], d: .8, w: 'calm and soft' }
+  ];
+  var TNAME = {}; T.forEach(function (t) { TNAME[t[0]] = t[1]; });
+  function smartAnalyze(txt) {
+    var words = (txt.toLowerCase().match(/[a-z0-9\-]+/g) || []), set = {}; words.forEach(function (w) { set[w] = 1; });
+    var hit = function (list) { return list.filter(function (k) { return set[k]; }); };
+    var sc = {}, add = function (id, v) { sc[id] = (sc[id] || 0) + v; };
+    var cats = CATS.map(function (c) { return { c: c, h: hit(c.k) }; }).filter(function (x) { return x.h.length; }).sort(function (a, b) { return b.h.length - a.h.length; });
+    var moods = MOODS.map(function (m) { return { m: m, h: hit(m.k) }; }).filter(function (x) { return x.h.length; });
+    cats.slice(0, 2).forEach(function (x, ci) { x.c.t.forEach(function (id, i) { add(id, (4 - i) * Math.min(3, x.h.length) * (ci ? .6 : 1)); }); });
+    moods.forEach(function (x) { x.m.t.forEach(function (id, i) { add(id, (3.2 - i) * 1.5); }); });
+    var ids = Object.keys(sc).filter(function (id) { return TNAME[id] && (!PATHT[id] || st.shapes.length); }).sort(function (a, b) { return sc[b] - sc[a]; });
+    var dur = 3, dark = 0, light = 0, col = null;
+    cats.slice(0, 1).forEach(function (x) { dur = x.c.d; dark += x.c.dark ? 1 : 0; light += x.c.light ? 1 : 0; col = x.c.col || col; });
+    moods.forEach(function (x) { dur += x.m.d; light += x.m.light ? 1 : 0; dark += x.m.dark ? 1 : 0; });
+    if (set.dark || set.black) { dark += 2; } if (set.light || set.white) { light += 2; }
+    dur = clamp(Math.round(dur * 2) / 2, 1.5, 4.5);
+    return { cats: cats, moods: moods, ids: ids, dur: dur, bg: light > dark ? '#F4F2EE' : '#08090B', col: col, known: cats.length + moods.length > 0 };
+  }
+  function smartApply(r, id) {
+    st.tpl = id; st.dur = r.dur; durIn.value = r.dur; durIn.dispatchEvent(new Event('input')); st.bg = r.bg; cpick.value = r.bg; st.glow = r.bg === '#08090B';
+    if (r.bg !== '#08090B' && st.tint === '#FFFFFF') { st.tint = 'original'; prepare(); }
+    if (r.col && st.brandAuto) { st.brand = r.col; st.brandAuto = false; refreshHl(); }
+    st.sound = true; st.t0 = performance.now(); say(''); sync(); bReplay.onclick();
+  }
+  function smartRun() {
+    var txt = sBox.value.trim(); sOut.textContent = '';
+    if (!txt) { sOut.appendChild(el('p', 'st-msg bad', 'Write a few words about the brand first, or tap a quick tag above.')); sBox.focus(); return; }
+    var r = smartAnalyze(txt), best, picks;
+    if (!r.known || !r.ids.length) { r.ids = st.shapes.length ? ['draw', 'wipe', 'fade'] : ['wipe', 'fade', 'dolly']; sOut.appendChild(el('p', 'ad-hint', 'I did not recognise the industry or mood, so here is a safe, clean default. Add words like "luxury", "kids", "tech" or "calm" for a closer match.')); }
+    picks = r.ids.slice(0, 3); best = picks[0]; smartApply(r, best);
+    var card = el('div', 'st-smart-card'), why = [];
+    if (r.cats[0]) why.push('Your words (' + r.cats[0].h.slice(0, 3).join(', ') + ') point to ' + r.cats[0].c.n.toLowerCase() + ': ' + r.cats[0].c.w + '.');
+    r.moods.slice(0, 2).forEach(function (m) { why.push('You asked for ' + (/^[aeiou]/.test(m.m.w) ? 'an ' : 'a ') + m.m.w + ' feel (' + m.h[0] + ').'); });
+    var h = el('h3', null, 'Best match: ' + TNAME[best]); card.appendChild(h);
+    why.forEach(function (w) { card.appendChild(el('p', 'ad-hint', w)); });
+    card.appendChild(el('p', 'ad-hint', 'Set to ' + r.dur + 's on a ' + (r.bg === '#08090B' ? 'dark' : 'light') + ' background' + (r.col ? ' with a gold brand tone' : '') + ', with sound on. You can still fine tune everything below.'));
+    if (picks.length > 1) { var alt = el('div', 'st-chips'); alt.appendChild(el('span', 'mono', 'Also try')); picks.slice(1).forEach(function (id) { var b = el('button', 'st-chip', TNAME[id]); b.type = 'button'; b.onclick = function () { smartApply(r, id); h.textContent = 'Now showing: ' + TNAME[id]; }; alt.appendChild(b); }); card.appendChild(alt); }
+    sOut.appendChild(card); if (!st.lc) sOut.appendChild(el('p', 'st-msg bad', 'Upload your logo in step 01 to see it animated.'));
+    try { stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+  sBtn.onclick = smartRun; sBox.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); smartRun(); } });
+  p0.p.appendChild(sIntro); p0.p.appendChild(sBox); p0.p.appendChild(sChips); p0.p.appendChild(sBtn); p0.p.appendChild(sOut);
+  [p1.p, p0.p, p2.p, p3.p].forEach(function (p) { left.appendChild(p); });
   var cta = el('div', 'band'), ct = el('h3'), ca = el('a', 'btn btn-solid'), cs = el('span'); ct.setAttribute('data-s', 'cta.text'); cs.setAttribute('data-s', 'cta.button'); ca.appendChild(cs); cta.appendChild(ct); cta.appendChild(ca); wrap.appendChild(cta);
   sec.appendChild(wrap); root.appendChild(sec);
 
@@ -308,6 +389,11 @@
     ctx.globalAlpha = alpha; var p0 = pr(-b.w / 2);
     for (var i = 0; i < N; i++) { var p1 = pr(((i + 1) / N - .5) * b.w), x0 = Math.min(p0.x, p1.x), dw = Math.abs(p1.x - p0.x) + .7, hs = (p0.sc + p1.sc) / 2; if (dw > .3) ctx.drawImage(src, i * sw, 0, sw + .5, src.height, x0, cy - b.h * hs / 2, dw, b.h * hs); p0 = p1; }
   }
+  function sigBox() {
+    var c = st.lc; if (c._bb) return c._bb; var w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = 0, y1 = 0, x, y;
+    for (y = 0; y < h; y += 2) for (x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 <= x0 || y1 <= y0) { x0 = 0; y0 = 0; x1 = w; y1 = h; } return (c._bb = [x0, y0, x1, y1]);
+  }
   function draw(time) {
     var D = st.dur, p = clamp(time / D, 0, 1), b = box();
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; if (st.alpha) ctx.clearRect(0, 0, W, H); else { ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W, H); }
@@ -433,6 +519,55 @@
       });
       fx3.setTransform(1, 0, 0, 1, 0, 0); fx3.globalAlpha = 1; fx3.globalCompositeOperation = 'source-over'; fx3.clearRect(0, 0, st.w, st.h); fx3.drawImage(st.lc, 0, 0); fx3.globalCompositeOperation = 'destination-in'; fx3.drawImage(st.mk, 0, 0); fx3.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1 - fin4; ctx.drawImage(st.fx, b.x, b.y, b.w, b.h); ctx.globalAlpha = fin4; ctx.drawImage(st.lc, b.x, b.y, b.w, b.h);
+    } else if (tpl.indexOf('sig') === 0) {
+      var SW = st.w, SH = st.h, sc8 = b.w / SW, bb8 = sigBox(), bx0 = bb8[0], bx1 = bb8[2], by0 = bb8[1], by1 = bb8[3], bwl = bx1 - bx0, bhl = by1 - by0, bw8 = bwl * sc8, bhs = bhl * sc8, mk8 = st.mk.getContext('2d'), fx8 = st.fx.getContext('2d');
+      var F8 = eio(clamp(p / .72, 0, 1)), set8 = eo(clamp((p - .7) / .3, 0, 1)), N8 = 56, bh8 = SH / N8, pad8 = SW * .3;
+      var dark8 = lumOf(st.bg) < .5, ink8 = st.brand, NX = function (f) { return bx0 - .15 * bwl + f * 1.3 * bwl; };
+      var nibY = function (f) { return by0 + bhl * (.5 + .42 * Math.sin(f * 24)); };
+      mk8.setTransform(1, 0, 0, 1, 0, 0); mk8.globalCompositeOperation = 'source-over'; mk8.globalAlpha = 1; mk8.clearRect(0, 0, SW, SH); mk8.fillStyle = '#000'; mk8.strokeStyle = '#000'; mk8.lineCap = 'round'; mk8.lineJoin = 'round';
+      if (tpl === 'sigpencil') {
+        var pf = clamp(p / .72, 0, 1); mk8.lineWidth = Math.max(8, bhl * .16);
+        for (var pk = 0; pk < 3; pk++) {
+          var f2 = eio(clamp(pf * 1.25 - pk * .12, 0, 1)); if (f2 <= 0) continue; var rj = rng(pk * 17 + 3), zig = 26; mk8.beginPath();
+          for (var zi = 0; zi <= zig; zi++) { var u = zi / zig, xx = bx0 + (NX(f2) - bx0) * u + (rj() - .5) * bwl * .02, yy = by0 + bhl * (zi % 2 ? .02 + pk * .04 : .98 - pk * .04) + (rj() - .5) * bhl * .05; if (zi) mk8.lineTo(xx, yy); else mk8.moveTo(xx, yy); }
+          mk8.stroke();
+        }
+      } else {
+        var slant = tpl === 'sigflour' ? -.2 : tpl === 'siggold' ? -.12 : tpl === 'sigpen' ? -.16 : 0;
+        for (var ri = 0; ri < N8; ri++) {
+          var rv = clamp((ri * bh8 + bh8 / 2 - by0) / bhl, 0, 1), wob = tpl === 'sigbrush' ? (Math.sin(ri * .9) * .02 + Math.sin(ri * .31 + 1) * .04) * bwl : tpl === 'sigpen' ? Math.sin(ri * 1.7) * bwl * .008 : 0;
+          var xr = NX(F8) + (rv - .5) * slant * bwl * 1.2 + wob; if (xr > 0) mk8.fillRect(0, ri * bh8, xr, bh8 + 1);
+        }
+      }
+      fx8.setTransform(1, 0, 0, 1, 0, 0); fx8.globalAlpha = 1; fx8.globalCompositeOperation = 'source-over'; fx8.clearRect(0, 0, SW, SH); fx8.drawImage(st.lc, 0, 0); fx8.globalCompositeOperation = 'destination-in'; fx8.drawImage(st.mk, 0, 0);
+      fx8.globalCompositeOperation = 'source-atop'; fx8.globalAlpha = (1 - set8) * (tpl === 'sigpencil' ? .9 : .85);
+      if (tpl === 'siggold') { var gg8 = fx8.createLinearGradient(0, 0, SW, SH); gg8.addColorStop(0, '#8a5a12'); gg8.addColorStop(.3, '#f6d776'); gg8.addColorStop(.5, '#fff1b8'); gg8.addColorStop(.7, '#d9a42b'); gg8.addColorStop(1, '#8a5a12'); fx8.fillStyle = gg8; }
+      else fx8.fillStyle = tpl === 'sigpencil' ? (dark8 ? '#b9b9b9' : '#4a4a4a') : tpl === 'sigbrush' ? (dark8 ? '#f1ece0' : '#15130f') : ink8;
+      fx8.fillRect(0, 0, SW, SH); fx8.globalCompositeOperation = 'source-over'; fx8.globalAlpha = 1;
+      ctx.globalAlpha = 1; ctx.drawImage(st.fx, b.x, b.y, b.w, b.h);
+      if (set8 > 0) { ctx.globalAlpha = set8; ctx.drawImage(st.lc, b.x, b.y, b.w, b.h); ctx.globalAlpha = 1; }
+      var sx0 = b.x + bx0 * sc8, sy0 = b.y + by0 * sc8, wcol = tpl === 'siggold' ? '#E8BE55' : tpl === 'sigbrush' ? (dark8 ? '#f1ece0' : '#15130f') : tpl === 'sigpencil' ? (dark8 ? '#c8c8c8' : '#444') : ink8;
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = wcol; ctx.fillStyle = wcol;
+      var taper = function (fn, u0, u1, wmax, steps) { var pp = null; for (var k = 0; k <= steps; k++) { var u = u0 + (u1 - u0) * k / steps, q = fn(u), wd = wmax * Math.sin(Math.PI * Math.min(1, Math.max(.05, u))) ; if (pp) { ctx.lineWidth = wd; ctx.beginPath(); ctx.moveTo(pp[0], pp[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } pp = q; } };
+      var fp = clamp((p - .45) / .45, 0, 1), fa8 = 1 - clamp((p - .96) / .04, 0, 1) * 0;
+      if (tpl === 'sigpen' || tpl === 'siggold') {
+        var yb = sy0 + bhs * 1.14, fn1 = function (u) { return [sx0 + bw8 * (.04 + .92 * u), yb + Math.sin(u * 5.2) * bhs * .035 - u * bhs * .02]; };
+        ctx.globalAlpha = .95; if (fp > 0) taper(fn1, 0, eio(fp), Math.max(2, bhs * (tpl === 'siggold' ? .05 : .075)), 70);
+      } else if (tpl === 'sigbrush') {
+        var yb2 = sy0 + bhs * 1.16, fn2 = function (u) { return [sx0 + bw8 * (.02 + .96 * u), yb2 + (1 - u) * bhs * .035 - Math.sin(u * 3) * bhs * .02]; };
+        ctx.globalAlpha = .95; if (fp > 0) taper(fn2, 0, eio(fp), Math.max(4, bhs * .16), 70);
+      } else if (tpl === 'sigflour') {
+        var nL = 3, aa = bw8 * .9 / (2 * Math.PI * nL), bb2 = aa * 1.9, yc = sy0 + bhs * 1.3, fn3 = function (u) { var th = u * 2 * Math.PI * nL; return [sx0 + bw8 * .05 + aa * th - bb2 * Math.sin(th), yc - bb2 * Math.cos(th) * .55 - (1 - u) * bhs * .02]; };
+        ctx.globalAlpha = .95; if (fp > 0) taper(fn3, 0, eio(fp), Math.max(2, bhs * .08), 220);
+      }
+      var nf = tpl === 'sigpencil' ? 0 : 1; ctx.globalAlpha = 1 - clamp((p - .72) / .12, 0, 1);
+      if (F8 > 0 && F8 < 1 && ctx.globalAlpha > 0 && tpl !== 'sigflour' || (tpl === 'sigflour' && F8 > 0 && F8 < 1 && ctx.globalAlpha > 0)) {
+        var nxx = b.x + NX(F8) * sc8, nyy = b.y + (tpl === 'sigpencil' ? by0 + bhl * (.5 + .45 * Math.sin(F8 * 80)) : nibY(F8)) * sc8;
+        ctx.lineWidth = Math.max(1.5, bhs * .012); ctx.globalAlpha *= .8; ctx.beginPath(); for (var ti = 0; ti <= 18; ti++) { var fq = F8 - ti * .006; if (fq < 0) break; var tx = b.x + NX(fq) * sc8, ty = b.y + (tpl === 'sigpencil' ? by0 + bhl * (.5 + .45 * Math.sin(fq * 80)) : nibY(fq)) * sc8; if (ti) ctx.lineTo(tx, ty); else ctx.moveTo(tx, ty); } ctx.stroke();
+        ctx.globalAlpha = 1 - clamp((p - .72) / .12, 0, 1); ctx.beginPath(); ctx.arc(nxx, nyy, Math.max(3, bhs * .022), 0, 7); ctx.fill();
+        if (tpl === 'siggold') { var spn = (Math.sin(time * 18) * .5 + .5) * bhs * .07 + bhs * .03; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(nxx - spn, nyy); ctx.lineTo(nxx + spn, nyy); ctx.moveTo(nxx, nyy - spn); ctx.lineTo(nxx, nyy + spn); ctx.stroke(); }
+      }
+      ctx.restore();
     } else if (PATHT[tpl] && tpl !== 'draw') {
       var lw0 = Math.max(2.5, st.w * .007), sc9 = b.w / st.w, nS = st.shapes.length, glow = lumOf(st.bg) < .5 ? 'lighter' : 'source-over', fr = Math.floor(time * 30);
       var poly = function (pts, i0, i1) { if (i1 <= i0) return; ctx.beginPath(); ctx.moveTo(pts[i0].x, pts[i0].y); for (var j = i0 + 1; j <= i1; j++) ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke(); };
@@ -639,6 +774,6 @@
   texts(); sync(); layout();
   var sv = getComputedStyle(document.documentElement).getPropertyValue('--logo'), sm = /url\(["']?(data:[^"')]+)["']?\)/.exec(sv);
   if (sm) loadImg(sm[1], function (im) { setLogo(im, 'Sample logo', null, true); st.tint = '#FFFFFF'; prepare(); sync(); }, function () {});
-  window.__studio = { st: st, draw: draw, loadFile: loadFile, setAspect: setAspect, setMock: setMock };
+  window.__studio = { smartAnalyze: smartAnalyze, smartRun: smartRun, box: sBox, st: st, draw: draw, loadFile: loadFile, setAspect: setAspect, setMock: setMock };
 })();
 </script>
