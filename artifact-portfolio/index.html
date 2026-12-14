@@ -659,7 +659,7 @@ window.SITE = {
     sampleButton: "Use a sample logo",
     svgButton: "Upload SVG (recommended)",
     svgHint: "SVG keeps edges razor sharp and unlocks the Path animation styles. In Illustrator, Figma or Canva use Export or Save as SVG, and convert text to outlines first.",
-    groups: { classic: "Classic", "3d": "3D cinematic", creative: "Creative", path: "Path animation (SVG only)" },
+    groups: { classic: "Classic", "3d": "3D cinematic", creative: "Creative", signature: "Signature (works with any logo)", path: "Path animation (SVG only)" },
     pathHint: "Path styles follow the lines of your logo, so they need an SVG.",
     stylesLabel: "Motion style",
     controlsLabel: "Fine tune",
@@ -2184,6 +2184,11 @@ window.SITE = {
     ['letters', 'Letter by Letter', 'Each letter pops in one by one', 'creative'],
     ['hologram', 'Hologram Scan', 'Sci-fi scanlines and flicker', 'creative'],
     ['ink', 'Fluid Ink', 'Ink spreads to reveal your logo', 'creative'],
+    ['sigpen', 'Ink Pen Signature', 'A pen signs your logo, then a swash underlines it', 'signature'],
+    ['sigbrush', 'Brush Calligraphy', 'A wet brush paints your logo, bold tapered swash', 'signature'],
+    ['sigflour', 'Looping Flourish', 'Your logo is signed, then a looping flourish', 'signature'],
+    ['siggold', 'Gold Signature', 'Gold ink writes on, sparkles at the nib', 'signature'],
+    ['sigpencil', 'Pencil Scribble', 'Rough pencil hatching sketches in your logo', 'signature'],
     ['draw', 'Draw-on', 'Outline draws itself, then fills', 'path'],
     ['neon', 'Neon Tube', 'A glowing tube lights up and flickers', 'path'],
     ['comet', 'Comet Trace', 'Glowing comets race along every line', 'path'],
@@ -2241,7 +2246,7 @@ window.SITE = {
 
   /* panel 2: styles */
   var tbtns = {}, grpTitles = {};
-  ['classic', '3d', 'creative', 'path'].forEach(function (g) {
+  ['classic', '3d', 'creative', 'signature', 'path'].forEach(function (g) {
     var h = el('h3', 'st-grp'); h.setAttribute('data-s', 'groups.' + g); grpTitles[g] = h; p2.p.appendChild(h);
     if (g === 'path') { var ph = el('p', 'ad-hint'); ph.setAttribute('data-s', 'pathHint'); p2.p.appendChild(ph); }
     var tg = el('div', 'st-tpls');
@@ -2461,6 +2466,11 @@ window.SITE = {
     ctx.globalAlpha = alpha; var p0 = pr(-b.w / 2);
     for (var i = 0; i < N; i++) { var p1 = pr(((i + 1) / N - .5) * b.w), x0 = Math.min(p0.x, p1.x), dw = Math.abs(p1.x - p0.x) + .7, hs = (p0.sc + p1.sc) / 2; if (dw > .3) ctx.drawImage(src, i * sw, 0, sw + .5, src.height, x0, cy - b.h * hs / 2, dw, b.h * hs); p0 = p1; }
   }
+  function sigBox() {
+    var c = st.lc; if (c._bb) return c._bb; var w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = 0, y1 = 0, x, y;
+    for (y = 0; y < h; y += 2) for (x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 <= x0 || y1 <= y0) { x0 = 0; y0 = 0; x1 = w; y1 = h; } return (c._bb = [x0, y0, x1, y1]);
+  }
   function draw(time) {
     var D = st.dur, p = clamp(time / D, 0, 1), b = box();
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; if (st.alpha) ctx.clearRect(0, 0, W, H); else { ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W, H); }
@@ -2586,6 +2596,55 @@ window.SITE = {
       });
       fx3.setTransform(1, 0, 0, 1, 0, 0); fx3.globalAlpha = 1; fx3.globalCompositeOperation = 'source-over'; fx3.clearRect(0, 0, st.w, st.h); fx3.drawImage(st.lc, 0, 0); fx3.globalCompositeOperation = 'destination-in'; fx3.drawImage(st.mk, 0, 0); fx3.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1 - fin4; ctx.drawImage(st.fx, b.x, b.y, b.w, b.h); ctx.globalAlpha = fin4; ctx.drawImage(st.lc, b.x, b.y, b.w, b.h);
+    } else if (tpl.indexOf('sig') === 0) {
+      var SW = st.w, SH = st.h, sc8 = b.w / SW, bb8 = sigBox(), bx0 = bb8[0], bx1 = bb8[2], by0 = bb8[1], by1 = bb8[3], bwl = bx1 - bx0, bhl = by1 - by0, bw8 = bwl * sc8, bhs = bhl * sc8, mk8 = st.mk.getContext('2d'), fx8 = st.fx.getContext('2d');
+      var F8 = eio(clamp(p / .72, 0, 1)), set8 = eo(clamp((p - .7) / .3, 0, 1)), N8 = 56, bh8 = SH / N8, pad8 = SW * .3;
+      var dark8 = lumOf(st.bg) < .5, ink8 = st.brand, NX = function (f) { return bx0 - .15 * bwl + f * 1.3 * bwl; };
+      var nibY = function (f) { return by0 + bhl * (.5 + .42 * Math.sin(f * 24)); };
+      mk8.setTransform(1, 0, 0, 1, 0, 0); mk8.globalCompositeOperation = 'source-over'; mk8.globalAlpha = 1; mk8.clearRect(0, 0, SW, SH); mk8.fillStyle = '#000'; mk8.strokeStyle = '#000'; mk8.lineCap = 'round'; mk8.lineJoin = 'round';
+      if (tpl === 'sigpencil') {
+        var pf = clamp(p / .72, 0, 1); mk8.lineWidth = Math.max(8, bhl * .16);
+        for (var pk = 0; pk < 3; pk++) {
+          var f2 = eio(clamp(pf * 1.25 - pk * .12, 0, 1)); if (f2 <= 0) continue; var rj = rng(pk * 17 + 3), zig = 26; mk8.beginPath();
+          for (var zi = 0; zi <= zig; zi++) { var u = zi / zig, xx = bx0 + (NX(f2) - bx0) * u + (rj() - .5) * bwl * .02, yy = by0 + bhl * (zi % 2 ? .02 + pk * .04 : .98 - pk * .04) + (rj() - .5) * bhl * .05; if (zi) mk8.lineTo(xx, yy); else mk8.moveTo(xx, yy); }
+          mk8.stroke();
+        }
+      } else {
+        var slant = tpl === 'sigflour' ? -.2 : tpl === 'siggold' ? -.12 : tpl === 'sigpen' ? -.16 : 0;
+        for (var ri = 0; ri < N8; ri++) {
+          var rv = clamp((ri * bh8 + bh8 / 2 - by0) / bhl, 0, 1), wob = tpl === 'sigbrush' ? (Math.sin(ri * .9) * .02 + Math.sin(ri * .31 + 1) * .04) * bwl : tpl === 'sigpen' ? Math.sin(ri * 1.7) * bwl * .008 : 0;
+          var xr = NX(F8) + (rv - .5) * slant * bwl * 1.2 + wob; if (xr > 0) mk8.fillRect(0, ri * bh8, xr, bh8 + 1);
+        }
+      }
+      fx8.setTransform(1, 0, 0, 1, 0, 0); fx8.globalAlpha = 1; fx8.globalCompositeOperation = 'source-over'; fx8.clearRect(0, 0, SW, SH); fx8.drawImage(st.lc, 0, 0); fx8.globalCompositeOperation = 'destination-in'; fx8.drawImage(st.mk, 0, 0);
+      fx8.globalCompositeOperation = 'source-atop'; fx8.globalAlpha = (1 - set8) * (tpl === 'sigpencil' ? .9 : .85);
+      if (tpl === 'siggold') { var gg8 = fx8.createLinearGradient(0, 0, SW, SH); gg8.addColorStop(0, '#8a5a12'); gg8.addColorStop(.3, '#f6d776'); gg8.addColorStop(.5, '#fff1b8'); gg8.addColorStop(.7, '#d9a42b'); gg8.addColorStop(1, '#8a5a12'); fx8.fillStyle = gg8; }
+      else fx8.fillStyle = tpl === 'sigpencil' ? (dark8 ? '#b9b9b9' : '#4a4a4a') : tpl === 'sigbrush' ? (dark8 ? '#f1ece0' : '#15130f') : ink8;
+      fx8.fillRect(0, 0, SW, SH); fx8.globalCompositeOperation = 'source-over'; fx8.globalAlpha = 1;
+      ctx.globalAlpha = 1; ctx.drawImage(st.fx, b.x, b.y, b.w, b.h);
+      if (set8 > 0) { ctx.globalAlpha = set8; ctx.drawImage(st.lc, b.x, b.y, b.w, b.h); ctx.globalAlpha = 1; }
+      var sx0 = b.x + bx0 * sc8, sy0 = b.y + by0 * sc8, wcol = tpl === 'siggold' ? '#E8BE55' : tpl === 'sigbrush' ? (dark8 ? '#f1ece0' : '#15130f') : tpl === 'sigpencil' ? (dark8 ? '#c8c8c8' : '#444') : ink8;
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = wcol; ctx.fillStyle = wcol;
+      var taper = function (fn, u0, u1, wmax, steps) { var pp = null; for (var k = 0; k <= steps; k++) { var u = u0 + (u1 - u0) * k / steps, q = fn(u), wd = wmax * Math.sin(Math.PI * Math.min(1, Math.max(.05, u))) ; if (pp) { ctx.lineWidth = wd; ctx.beginPath(); ctx.moveTo(pp[0], pp[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } pp = q; } };
+      var fp = clamp((p - .45) / .45, 0, 1), fa8 = 1 - clamp((p - .96) / .04, 0, 1) * 0;
+      if (tpl === 'sigpen' || tpl === 'siggold') {
+        var yb = sy0 + bhs * 1.14, fn1 = function (u) { return [sx0 + bw8 * (.04 + .92 * u), yb + Math.sin(u * 5.2) * bhs * .035 - u * bhs * .02]; };
+        ctx.globalAlpha = .95; if (fp > 0) taper(fn1, 0, eio(fp), Math.max(2, bhs * (tpl === 'siggold' ? .05 : .075)), 70);
+      } else if (tpl === 'sigbrush') {
+        var yb2 = sy0 + bhs * 1.16, fn2 = function (u) { return [sx0 + bw8 * (.02 + .96 * u), yb2 + (1 - u) * bhs * .035 - Math.sin(u * 3) * bhs * .02]; };
+        ctx.globalAlpha = .95; if (fp > 0) taper(fn2, 0, eio(fp), Math.max(4, bhs * .16), 70);
+      } else if (tpl === 'sigflour') {
+        var nL = 3, aa = bw8 * .9 / (2 * Math.PI * nL), bb2 = aa * 1.9, yc = sy0 + bhs * 1.3, fn3 = function (u) { var th = u * 2 * Math.PI * nL; return [sx0 + bw8 * .05 + aa * th - bb2 * Math.sin(th), yc - bb2 * Math.cos(th) * .55 - (1 - u) * bhs * .02]; };
+        ctx.globalAlpha = .95; if (fp > 0) taper(fn3, 0, eio(fp), Math.max(2, bhs * .08), 220);
+      }
+      var nf = tpl === 'sigpencil' ? 0 : 1; ctx.globalAlpha = 1 - clamp((p - .72) / .12, 0, 1);
+      if (F8 > 0 && F8 < 1 && ctx.globalAlpha > 0 && tpl !== 'sigflour' || (tpl === 'sigflour' && F8 > 0 && F8 < 1 && ctx.globalAlpha > 0)) {
+        var nxx = b.x + NX(F8) * sc8, nyy = b.y + (tpl === 'sigpencil' ? by0 + bhl * (.5 + .45 * Math.sin(F8 * 80)) : nibY(F8)) * sc8;
+        ctx.lineWidth = Math.max(1.5, bhs * .012); ctx.globalAlpha *= .8; ctx.beginPath(); for (var ti = 0; ti <= 18; ti++) { var fq = F8 - ti * .006; if (fq < 0) break; var tx = b.x + NX(fq) * sc8, ty = b.y + (tpl === 'sigpencil' ? by0 + bhl * (.5 + .45 * Math.sin(fq * 80)) : nibY(fq)) * sc8; if (ti) ctx.lineTo(tx, ty); else ctx.moveTo(tx, ty); } ctx.stroke();
+        ctx.globalAlpha = 1 - clamp((p - .72) / .12, 0, 1); ctx.beginPath(); ctx.arc(nxx, nyy, Math.max(3, bhs * .022), 0, 7); ctx.fill();
+        if (tpl === 'siggold') { var spn = (Math.sin(time * 18) * .5 + .5) * bhs * .07 + bhs * .03; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(nxx - spn, nyy); ctx.lineTo(nxx + spn, nyy); ctx.moveTo(nxx, nyy - spn); ctx.lineTo(nxx, nyy + spn); ctx.stroke(); }
+      }
+      ctx.restore();
     } else if (PATHT[tpl] && tpl !== 'draw') {
       var lw0 = Math.max(2.5, st.w * .007), sc9 = b.w / st.w, nS = st.shapes.length, glow = lumOf(st.bg) < .5 ? 'lighter' : 'source-over', fr = Math.floor(time * 30);
       var poly = function (pts, i0, i1) { if (i1 <= i0) return; ctx.beginPath(); ctx.moveTo(pts[i0].x, pts[i0].y); for (var j = i0 + 1; j <= i1; j++) ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke(); };

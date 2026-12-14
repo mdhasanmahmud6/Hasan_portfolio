@@ -20,7 +20,7 @@ window.SITE = {
     sampleButton: "Use a sample logo",
     svgButton: "Upload SVG (recommended)",
     svgHint: "SVG keeps edges razor sharp and unlocks the Path animation styles. In Illustrator, Figma or Canva use Export or Save as SVG, and convert text to outlines first.",
-    groups: { classic: "Classic", "3d": "3D cinematic", creative: "Creative", path: "Path animation (SVG only)" },
+    groups: { classic: "Classic", "3d": "3D cinematic", creative: "Creative", signature: "Signature (works with any logo)", path: "Path animation (SVG only)" },
     pathHint: "Path styles follow the lines of your logo, so they need an SVG.",
     stylesLabel: "Motion style",
     controlsLabel: "Fine tune",
