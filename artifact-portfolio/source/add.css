@@ -378,3 +378,9 @@ a.wcard { cursor: pointer; }
 .st-smart-out { display: grid; gap: 10px; }
 .st-smart-card { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--ink); }
 .st-smart-card h3 { font-size: 1.05rem; }
+
+/* whatsapp */
+.wa-link, .wa-btn { display: inline-flex; align-items: center; gap: 9px; }
+.wa-link { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line-2); padding-bottom: 2px; transition: color .2s, border-color .2s; }
+.wa-link:hover, .wa-link:focus-visible { color: #25D366; border-color: #25D366; }
+.wa-ico { flex: none; color: #25D366; }
