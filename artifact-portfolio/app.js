@@ -35,9 +35,9 @@ window.SITE = {
   profile: {
     name: "Md Hasan Mahmud",
     title: "Motion Designer & Video Editor",
-    experience: "4+ Years of Professional Experience",
+    experience: "5+ Years of Professional Experience",
     based: "Bangladesh",
-    since: "2022"
+    since: "2021"
   },
 
   nav: [
@@ -55,7 +55,7 @@ window.SITE = {
     headlineAccent: "Through Motion.",
     headlineAlt: "I Turn Ideas Into Motion That Moves People.", /* alternative, not shown */
     description: [
-      "I'm Hasan, a Motion Designer and Video Editor with 4+ years of experience creating engaging visual experiences for brands, digital products, and businesses.",
+      "I'm Hasan, a Motion Designer and Video Editor with 5+ years of experience creating engaging visual experiences for brands, digital products, and businesses.",
       "From SaaS product animations to creative commercials, I transform complex ideas into clear, compelling visual stories."
     ],
     freeCta: { label: "Get Your Free Logo Animation", href: "#studio" },
@@ -148,7 +148,7 @@ window.SITE = {
     heading: "Built on Experience. Driven by Creativity.",
     headingAccent: "Driven by Creativity.",
     items: [
-      { value: "4+ Years", label: "Professional Experience" },
+      { value: "5+ Years", label: "Professional Experience" },
       { value: "Multiple Industries", label: "Creative Projects Across Different Sectors" },
       { value: "End-to-End", label: "From Concept to Final Delivery" }
     ]
@@ -160,7 +160,7 @@ window.SITE = {
     headingAccent: "There's a Story.",
     paragraphs: [
       "I'm Md Hasan Mahmud, a Motion Designer and Video Editor passionate about transforming ideas into meaningful visual experiences.",
-      "Since 2022, I've been working with brands, businesses, and creative teams to produce motion graphics, SaaS animations, promotional videos, and engaging digital content.",
+      "Since 2021, I've been working with brands, businesses, and creative teams to produce motion graphics, SaaS animations, promotional videos, and engaging digital content.",
       "I believe great motion design isn't just about movement. It's about communication, storytelling, and creating an experience that people remember."
     ],
     cta: { label: "More About Me", href: "#about" }
@@ -222,7 +222,7 @@ window.SITE = {
     headingAccent: "I Make Things Move.",
     intro: [
       "I'm Md Hasan Mahmud, a Motion Designer and Video Editor based in Bangladesh, with over five years of professional experience in visual communication and digital content creation.",
-      "My journey began in 2022, driven by a passion for design, animation, and storytelling. Over the years, I've worked across different industries, collaborating on projects that range from brand visuals and social media content to SaaS product animations and commercial videos.",
+      "My journey began in 2021, driven by a passion for design, animation, and storytelling. Over the years, I've worked across different industries, collaborating on projects that range from brand visuals and social media content to SaaS product animations and commercial videos.",
       "My approach combines creativity with purpose. I focus on understanding the message behind every project and finding the most effective way to communicate it visually.",
       "Whether it's animating a digital product, creating a promotional video, or developing a visual story, my goal remains the same: create work that looks great and communicates effectively."
     ],
