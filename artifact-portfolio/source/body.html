@@ -1,9 +1,9 @@
 <header>
   <nav class="nav" aria-label="Main">
-    <a class="logo" href="#home" data-route="home" aria-label="Hasan, home"><span class="brand-logo" role="img" aria-label="Hasan"></span></a>
+    <a class="logo" href="#home" data-route="home" aria-label="Hasan, home" title="Hasan, home"><span class="brand-logo" role="img" aria-label="Hasan"></span></a>
     <ul id="navlinks"></ul>
     <div class="nav-acts">
-      <a class="btn btn-solid" id="navcta" href="#contact"></a>
+      <a class="btn btn-solid" id="navcta" href="#contact" title="Contact Hasan"></a>
       <button class="menu-btn" id="menubtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span></button>
     </div>
   </nav>
@@ -118,7 +118,7 @@
   <div class="view" data-view="work" hidden>
     <section class="pagehead">
       <div class="beam" aria-hidden="true"></div>
-      <div class="wrap"><span class="mono" data-t="work.label"></span><h1 data-h="work.heading"></h1><div class="lede"><p data-t="work.description"></p></div></div>
+      <div class="wrap"><span class="mono" data-t="work.label"></span><div class="h1" role="heading" aria-level="1" data-h="work.heading"></div><div class="lede"><p data-t="work.description"></p></div></div>
     </section>
     <section class="sec" style="padding-top:0">
       <div class="wrap">
@@ -136,7 +136,7 @@
   <div class="view" data-view="about" hidden>
     <section class="pagehead">
       <div class="beam" aria-hidden="true"></div>
-      <div class="wrap"><span class="mono" data-t="about.label"></span><h1 data-h="about.heading"></h1></div>
+      <div class="wrap"><span class="mono" data-t="about.label"></span><div class="h1" role="heading" aria-level="1" data-h="about.heading"></div></div>
     </section>
     <section class="sec" style="padding-top:0">
       <div class="wrap">
@@ -156,7 +156,7 @@
   <div class="view" data-view="services" hidden>
     <section class="pagehead">
       <div class="beam" aria-hidden="true"></div>
-      <div class="wrap"><span class="mono" data-t="servicesPage.label"></span><h1 data-h="servicesPage.heading"></h1><div class="lede"><p data-t="servicesPage.description"></p></div></div>
+      <div class="wrap"><span class="mono" data-t="servicesPage.label"></span><div class="h1" role="heading" aria-level="1" data-h="servicesPage.heading"></div><div class="lede"><p data-t="servicesPage.description"></p></div></div>
     </section>
     <section class="sec" style="padding-top:0">
       <div class="wrap">
@@ -176,7 +176,7 @@
   <div class="view" data-view="contact" hidden>
     <section class="pagehead">
       <div class="beam" aria-hidden="true"></div>
-      <div class="wrap"><span class="mono" data-t="contact.label"></span><h1 data-h="contact.heading"></h1><div class="lede" data-p="contact.description"></div></div>
+      <div class="wrap"><span class="mono" data-t="contact.label"></span><div class="h1" role="heading" aria-level="1" data-h="contact.heading"></div><div class="lede" data-p="contact.description"></div></div>
     </section>
     <section class="sec" style="padding-top:0">
       <div class="wrap">
@@ -214,7 +214,7 @@
   <!-- ============ 404 ============ -->
   <div class="view" data-view="notfound" hidden>
     <div class="wrap nf">
-      <h1 data-h="microcopy.notFound.heading"></h1>
+      <div class="h1" role="heading" aria-level="1" data-h="microcopy.notFound.heading"></div>
       <p data-t="microcopy.notFound.description"></p>
       <a class="btn btn-solid" href="#home"><span data-t="microcopy.notFound.cta"></span></a>
     </div>
@@ -225,9 +225,9 @@
   <div class="wrap">
     <div class="fgrid">
       <div><span class="brand-logo" role="img" aria-label="Hasan"></span><p class="tag" data-t="footer.tagline"></p><p class="about-s" data-t="footer.description"></p></div>
-      <div><h4 data-t="footer.quickLinksLabel"></h4><ul id="f-links"></ul></div>
-      <div><h4 data-t="footer.socialLabel"></h4><ul id="f-social"></ul></div>
-      <div><h4 data-t="footer.contactLabel"></h4>
+      <div><h3 data-t="footer.quickLinksLabel"></h3><ul id="f-links"></ul></div>
+      <div><h3 data-t="footer.socialLabel"></h3><ul id="f-social"></ul></div>
+      <div><h3 data-t="footer.contactLabel"></h3>
         <ul><li><a id="f-mail"></a></li><li data-t="footer.location" style="color:var(--mute)"></li><li><a data-href="footer.cta.href" data-t="footer.cta.label"></a></li></ul></div>
     </div>
     <div class="fbot"><span class="mono" data-t="footer.copyright"></span><span class="fbot-r"><a class="toplink" id="adminlink" href="#admin" hidden>Admin</a><button class="toplink" id="totop" type="button" data-t="footer.backToTop"></button></span></div>
@@ -617,5 +617,9 @@
   $('#scrollcue').addEventListener('click', function () { $('#featured').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
   window.addEventListener('hashchange', route);
   route();
+  (function () {
+    function t() { var a = document.querySelectorAll('a:not([title])'); for (var i = 0; i < a.length; i++) { var v = (a[i].getAttribute('aria-label') || a[i].textContent || '').replace(/\s+/g, ' ').trim(); if (v) a[i].setAttribute('title', v); } }
+    var h; t(); new MutationObserver(function () { clearTimeout(h); h = setTimeout(t, 150); }).observe(document.body, { childList: true, subtree: true });
+  })();
 })();
 </script>

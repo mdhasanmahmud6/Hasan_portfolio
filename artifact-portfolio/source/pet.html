@@ -39,10 +39,10 @@
   addEventListener('scroll', function () { lastScroll = performance.now(); idleSince = lastScroll; }, { passive: true });
 
   /* ---------- targets ---------- */
-  var SEL = '.view:not([hidden]) :is(h1 em,h2 em,h1,h2,.reel,.wcard,.dcard,.btn-solid,.quote,.pv-media,.tl-item,.band,.svc,.facts,.cinfo,.step)';
+  var SEL = '.view:not([hidden]) :is(h1 em,h2 em,.h1 em,h1,h2,.h1,.reel,.wcard,.dcard,.btn-solid,.quote,.pv-media,.tl-item,.band,.svc,.facts,.cinfo,.step)';
   function topY(el) {
     var r = el.getBoundingClientRect();
-    if (el.tagName === 'EM') { var h = el.closest('h1,h2'); if (h) return h.getBoundingClientRect().top; }
+    if (el.tagName === 'EM') { var h = el.closest('h1,h2,.h1'); if (h) return h.getBoundingClientRect().top; }
     return r.top;
   }
   function anchor(t) {
@@ -68,7 +68,7 @@
 
   /* ---------- word bend + letter theft ---------- */
   var D0 = function () { return 7 * (s / .26); };
-  function bendEl(tg) { if (!tg || !tg.el) return null; if (tg.el.tagName === 'EM') return tg.el.closest('h1,h2'); return /^H[12]$/.test(tg.el.tagName) ? tg.el : null; }
+  function bendEl(tg) { if (!tg || !tg.el) return null; if (tg.el.tagName === 'EM') return tg.el.closest('h1,h2,.h1'); return (/^H[12]$/.test(tg.el.tagName) || tg.el.classList.contains('h1')) ? tg.el : null; }
   function split(el) {
     var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], n; while ((n = w.nextNode())) nodes.push(n);
     el.setAttribute('aria-label', el.textContent);
