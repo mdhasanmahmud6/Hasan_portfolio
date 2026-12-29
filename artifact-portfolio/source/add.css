@@ -28,8 +28,8 @@
 /* inner page heads */
 .pagehead { position: relative; overflow: hidden; isolation: isolate; padding-top: clamp(120px, 15vw, 176px); padding-bottom: clamp(36px, 5vw, 64px); }
 .pagehead .beam { inset: -20% 0 auto; height: 120%; }
-.pagehead h1 { margin: 16px 0 0; font: 600 clamp(2.4rem, 6.4vw, 5.2rem)/.98 var(--f-display); letter-spacing: -.04em; max-width: 16ch; text-wrap: balance; }
-.pagehead h1 em { font-size: 1.04em; letter-spacing: -.01em; }
+.pagehead h1, .pagehead .h1 { margin: 16px 0 0; font: 600 clamp(2.4rem, 6.4vw, 5.2rem)/.98 var(--f-display); letter-spacing: -.04em; max-width: 16ch; text-wrap: balance; }
+.pagehead h1 em, .pagehead .h1 em { font-size: 1.04em; letter-spacing: -.01em; }
 .pagehead .lede { display: grid; gap: 14px; margin-top: 24px; color: var(--mute); max-width: 58ch; }
 .pagehead .lede p { margin: 0; }
 .sec-head h2 em, .about h2 em, .final h2 em { font-size: 1.04em; }
@@ -158,7 +158,7 @@ a.wcard { cursor: pointer; }
 /* footer */
 .footer { border-top: 1px solid var(--line); padding-block: clamp(56px, 8vw, 96px) 28px; background: linear-gradient(transparent, rgba(15,17,20,.8)); }
 .fgrid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.3fr; gap: clamp(28px, 4vw, 56px); }
-.footer h4 { margin: 0 0 16px; font: 400 .72rem/1.4 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.footer h4, .footer h3 { margin: 0 0 16px; font: 400 .72rem/1.4 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
 .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .footer a { text-decoration: none; color: var(--text); transition: color .2s; overflow-wrap: anywhere; }
 .footer a:hover { color: var(--accent); }
@@ -171,7 +171,7 @@ a.wcard { cursor: pointer; }
 
 /* 404 */
 .nf { min-height: 80vh; display: grid; align-content: center; justify-items: start; gap: 22px; padding-top: 140px; padding-bottom: 80px; }
-.nf h1 { font: 600 clamp(2.6rem, 8vw, 6rem)/.96 var(--f-display); letter-spacing: -.045em; max-width: 14ch; text-wrap: balance; }
+.nf h1, .nf .h1 { font: 600 clamp(2.6rem, 8vw, 6rem)/.96 var(--f-display); letter-spacing: -.045em; max-width: 14ch; text-wrap: balance; }
 .nf p { color: var(--mute); max-width: 44ch; margin: 0; }
 
 /* service motifs */
@@ -384,3 +384,4 @@ a.wcard { cursor: pointer; }
 .wa-link { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line-2); padding-bottom: 2px; transition: color .2s, border-color .2s; }
 .wa-link:hover, .wa-link:focus-visible { color: #25D366; border-color: #25D366; }
 .wa-ico { flex: none; color: #25D366; }
+.h1 { display: block; }
