@@ -55,7 +55,11 @@ window.SITE = {
     headlineAccent: "Through Motion.",
     headlineAlt: "I Turn Ideas Into Motion That Moves People.", /* alternative, not shown */
     description: [
+<<<<<<< Updated upstream
       "I'm Hasan, a Motion Designer and Video Editor with 4+ years of experience creating engaging visual experiences for brands, digital products, and businesses.",
+=======
+      "I'm Hasan, a Motion Designer and Video Editor based in Bangladesh with 5+ years of experience, bringing brands, digital products, and businesses to life through engaging visual experiences.",
+>>>>>>> Stashed changes
       "From SaaS product animations to creative commercials, I transform complex ideas into clear, compelling visual stories."
     ],
     freeCta: { label: "Get Your Free Logo Animation", href: "#studio" },
@@ -81,7 +85,7 @@ window.SITE = {
     label: "What I Do",
     heading: "Creative Solutions, Designed to Move.",
     headingAccent: "Designed to Move.",
-    description: "I help businesses and creative teams communicate ideas, showcase products, and connect with audiences through purposeful motion and visual storytelling.",
+    description: "I help businesses and creative teams in Bangladesh and around the world communicate ideas, showcase products, and connect with audiences through purposeful motion and visual storytelling.",
     items: [
       { title: "Motion Graphics", motif: "ease",
         summary: "Transforming ideas and messages into visually engaging animations that capture attention and communicate effectively.",
@@ -232,7 +236,7 @@ window.SITE = {
     experienceHeading: "Experience Timeline",
     current: { period: "2026 — Present", role: "Motion Graphics Designer", org: "ZenbitX LLC",
       text: "Working on SaaS product animations, UI motion, marketing content, and creative projects for Pixizen and Pixizen Studio." },
-    previous: { period: "Before 2026", role: "Previous Professional Experience", org: "",
+    previous: { period: "2021 — 2025", role: "Previous Professional Experience", org: "",
       text: "Worked with creative teams and businesses across different industries, contributing to motion graphics, UI animation, product visuals, social media content, and promotional video production.",
       includesLabel: "Experience includes",
       list: ["Product Motion Design", "SaaS & UI Animation", "2D Animation", "Commercial Video Production", "Social Media Creative Content"] },

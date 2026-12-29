@@ -12,12 +12,26 @@ if '--artifact' in sys.argv:
     sys.exit(0)
 # ---- split head into head tags / css
 i = head.index('<style>'); head_tags = head[:i]; css = head[i + 7:] + addcss
+
+# ---- self-hosted fonts (SEO build only): no render-blocking Google Fonts request, no font-swap layout shift
+FONTS = [('bricolage', 'Bricolage Grotesque', 'normal', '200 800', ''),
+         ('figtree', 'Figtree', 'normal', '300 900', ''),
+         ('instrument-serif', 'Instrument Serif', 'normal', '400', ''),
+         ('instrument-serif-italic', 'Instrument Serif', 'italic', '400', ''),
+         ('jetbrains-mono-400', 'JetBrains Mono', 'normal', '400', ''),
+         ('jetbrains-mono-500', 'JetBrains Mono', 'normal', '500', '')]
+head_tags = re.sub(r'<link rel="preconnect" href="https://fonts\.g[^>]*>\n?', '', head_tags)
+head_tags = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]*>\n?', '', head_tags)
+head_tags += ''.join('<link rel="preload" href="/fonts/%s.woff2" as="font" type="font/woff2" crossorigin>\n' % n for n, *_ in FONTS)
+css = ''.join("@font-face{font-family:'%s';font-style:%s;font-weight:%s;font-display:optional;src:url(/fonts/%s.woff2) format('woff2')}\n" % (fam, st, w, n) for n, fam, st, w, _ in FONTS) + css
 # the head file's <style> is closed in add.css assembly; head_style.html itself ends inside the style block
 markup, scripts = [], [data]
 for part in (body, pet, admin, studio):
     for m in re.finditer(r'<script>(.*?)</script>', part, re.S): scripts.append(m.group(1))
     markup.append(re.sub(r'<script>.*?</script>', '', part, flags=re.S))
 markup = ''.join(markup)
+# home view visible in the static HTML (JS hides it when another route is open) -> no footer jump / layout shift on load
+markup = markup.replace('<div class="view" data-view="home" hidden>', '<div class="view" data-view="home">', 1)
 open(os.path.join(OUT, 'style.css'), 'w', encoding='utf-8').write(css)
 open(os.path.join(OUT, 'app.js'), 'w', encoding='utf-8').write('\n'.join(scripts))
 def shell(m):
