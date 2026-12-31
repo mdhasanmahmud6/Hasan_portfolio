@@ -477,6 +477,31 @@ window.SITE = {
       c.appendChild(b); host.appendChild(c);
     });
   }
+  function renderSvcSlide() {
+    var box = $('#svc-slide'); if (!box) return; box.textContent = '';
+    var items = (S.services && S.services.items || []).map(function (s) { return s && s.title; }).filter(Boolean);
+    if (!items.length) return;
+    var track = el('div', 'ss-track'); track.style.animationDuration = Math.max(24, items.length * 5) + 's';
+    [0, 1].forEach(function (copy) {
+      items.forEach(function (t, i) {
+        var a = el('a', 'ss-card'); a.href = '#services'; a.title = t;
+        if (copy) { a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; }
+        a.appendChild(el('span', 'ss-n', String(i + 1)));
+        a.appendChild(el('span', 'ss-t', t));
+        var ch = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ch.setAttribute('viewBox', '0 0 8 12'); ch.setAttribute('aria-hidden', 'true'); ch.setAttribute('class', 'ss-c');
+        ch.innerHTML = '<path d="M1.5 1.5 6 6l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+        a.appendChild(ch); track.appendChild(a);
+      });
+    });
+    box.appendChild(track);
+  }
+  function renderHeroLogos() {
+    var box = $('#hero-logos'); if (!box) return; box.textContent = '';
+    var items = ((S.clients && S.clients.items) || []).filter(function (c) { return c && typeof c === 'object' && c.logo && /^(\/_blob\/|https:\/\/|data:image\/(png|jpeg|webp|svg\+xml)[;,])/.test(c.logo); }).slice(0, 6);
+    items.forEach(function (c) {
+      var im = el('img', 'hl' + (c.whiten ? ' w' : '')); im.src = c.logo; im.alt = c.name || ''; im.decoding = 'async'; box.appendChild(im);
+    });
+  }
   function renderTools() {
     var t = $('#tools-track'); t.textContent = '';
     S.tools.items.forEach(function (n) { t.appendChild(el('span', null, n)); });
@@ -682,7 +707,7 @@ window.SITE = {
   function refresh() {
     buildNav(); bind(document);
     if (activeCat && S.work.categories.indexOf(activeCat) < 0) activeCat = null;
-    renderServicesHome(); renderTools(); renderClients(); renderTrust(); renderFeatured(); renderFilters(); renderWork();
+    renderSvcSlide(); renderHeroLogos(); renderServicesHome(); renderTools(); renderClients(); renderTrust(); renderFeatured(); renderFilters(); renderWork();
     renderServicesPage(); renderAbout(); renderContact(); renderFooter(); applyReel();
     $$('[data-copy]').forEach(function (b) { if (!b.textContent) b.textContent = S.contact.labels.copy; });
     var h = location.hash.slice(1);
