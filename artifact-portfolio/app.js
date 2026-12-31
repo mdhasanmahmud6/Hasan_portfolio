@@ -237,7 +237,7 @@ window.SITE = {
       includesLabel: "Experience includes",
       list: ["Product Motion Design", "SaaS & UI Animation", "2D Animation", "Commercial Video Production", "Social Media Creative Content"] },
     skillsHeading: "Core Skills",
-    skills: ["Motion Graphics", "UI Animation", "SaaS Product Animation", "Video Editing", "Visual Storytelling", "2D Animation", "Logo Animation", "Explainer Videos", "Commercial Content", "Creative Direction", "AI-Assisted Content Creation"],
+    skills: ["Motion Graphics", "UI Animation", "SaaS Product Animation", "Cinema 4D", "Character Animation", "Video Editing", "Visual Storytelling", "2D Animation", "Logo Animation", "Explainer Videos", "Commercial Content", "Creative Direction", "AI-Assisted Content Creation"],
     educationLabel: "Education",
     education: "Bachelor's Degree — Currently Pursuing",
     resume: { label: "Download My Resume", file: "Hasan_Mahmud_Resume.pdf", pageLabel: "View Resume Page", pageHref: "resume.html" }
