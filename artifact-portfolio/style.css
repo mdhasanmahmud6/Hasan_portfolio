@@ -653,19 +653,23 @@ a.wcard { cursor: pointer; }
 .wa-ico { flex: none; color: #25D366; }
 .h1 { display: block; }
 
-/* hero: services slider (top) + client logo row */
-.svc-slide { width: min(100%, 880px); min-height: 40px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.ss-track { display: flex; width: max-content; gap: 10px; padding: 2px 0; animation: ss-l linear infinite; }
-.svc-slide:hover .ss-track, .svc-slide:focus-within .ss-track { animation-play-state: paused; }
-.ss-card { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border: 1px solid var(--line); border-radius: 8px; background: rgba(15,17,20,.7); color: var(--text); font: 600 .82rem/1 var(--f-body); letter-spacing: -.005em; white-space: nowrap; text-decoration: none; transition: border-color .25s, background .25s; }
-.ss-card:hover, .ss-card:focus-visible { border-color: rgba(238,239,240,.32); background: rgba(24,26,30,.9); }
-.ss-n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--text); color: var(--ink); font: 500 .66rem/1 var(--f-mono); }
+/* hero: rotating services pill (top) + client logo marquee */
+.svc-slide { min-height: 38px; display: flex; justify-content: center; }
+.ss-pill { display: grid; border: 1px solid var(--line); border-radius: 8px; background: rgba(15,17,20,.7); max-width: 100%; }
+.ss-s { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; min-height: 36px; color: var(--text); font: 600 .8rem/1 var(--f-body); white-space: nowrap; text-decoration: none; opacity: 0; transform: translateY(7px); pointer-events: none; transition: opacity .45s ease, transform .45s ease; }
+.ss-s.on { opacity: 1; transform: none; pointer-events: auto; }
+.ss-lbl { color: var(--text); }
+.ss-t { font-weight: 600; color: var(--text); }
+.ss-stack { display: inline-flex; align-items: center; }
+.ss-stack img { width: 22px; height: 22px; border-radius: 50%; object-fit: contain; background: #fff; padding: 3px; border: 2px solid #0c0d10; box-sizing: content-box; margin-left: -8px; }
+.ss-stack img:first-child { margin-left: 0; }
 .ss-c { width: 6px; height: 10px; color: var(--mute); transition: transform .25s, color .25s; }
-.ss-card:hover .ss-c { transform: translateX(2px); color: var(--text); }
-@keyframes ss-l { to { transform: translateX(calc(-50% - 5px)); } }
-.hero-logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px clamp(28px, 5vw, 56px); min-height: 34px; margin-top: 6px; max-width: 760px; }
-.hl { display: block; height: 26px; width: auto; max-width: 120px; object-fit: contain; filter: grayscale(1); opacity: .62; transition: opacity .25s, filter .25s; }
-.hl.w { filter: brightness(0) invert(1); opacity: .6; }
-.hl:hover { opacity: 1; }
-@media (max-width: 720px) { .hl { height: 22px; max-width: 92px; } .hero-logos { gap: 14px 26px; } }
-@media (prefers-reduced-motion: reduce) { .ss-track { animation: none; } .svc-slide { overflow-x: auto; -webkit-mask-image: none; mask-image: none; } }
+.ss-pill:hover .ss-c { transform: translateX(2px); color: var(--text); }
+.ss-pill:hover { border-color: rgba(238,239,240,.3); }
+.hero-logos { width: min(100%, 780px); min-height: 40px; margin-top: 4px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.hl-track { display: flex; align-items: center; width: max-content; gap: clamp(36px, 5vw, 56px); padding: 6px 0; animation: hl-l linear infinite; }
+.hl { display: block; flex: none; height: 28px; width: auto; max-width: 130px; object-fit: contain; filter: grayscale(1); opacity: .6; }
+.hl.w { filter: brightness(0) invert(1); opacity: .55; }
+@keyframes hl-l { to { transform: translateX(calc(-50% - clamp(18px, 2.5vw, 28px))); } }
+@media (max-width: 720px) { .hl { height: 24px; max-width: 100px; } }
+@media (prefers-reduced-motion: reduce) { .ss-s { transition: none; } .hl-track { animation: none; } .hero-logos { overflow-x: auto; -webkit-mask-image: none; mask-image: none; } }

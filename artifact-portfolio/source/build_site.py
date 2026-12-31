@@ -40,7 +40,7 @@ def shell(m):
             '<body itemscope itemtype="https://schema.org/WebSite">\n<meta itemprop="name" content="Md Hasan Mahmud">\n<meta itemprop="url" content="https://hasan-motion-portfolio.vercel.app/">\n' + m + '\n</body>\n</html>\n')
 # ---- mark tags for prerender
 TAG = re.compile(r'<([a-zA-Z][a-zA-Z0-9]*)((?:\s[^<>]*?)?)>')
-CONT = ('navlinks', 'f-links', 'f-social', 'svc-slide')
+CONT = ('navlinks', 'f-links', 'f-social')
 def wanted(tag, attrs):
     return tag == 'a' or re.search(r'\sdata-(?:t|h|p)=', attrs) or any(('id="%s"' % c) in attrs for c in CONT)
 def mark(html):
